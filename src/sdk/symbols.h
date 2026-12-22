@@ -278,6 +278,7 @@ inline constexpr Member kProperties[] = {
     {names::kInventoryItemRecipe, names::kCraftItem},
     {names::kInventoryItem, names::kItemTagContainer},
     {names::kInventoryItem, names::kCraftComponent},
+    {names::kInventoryItem, names::kWeaponPartLinkItem},
     {names::kSpotLightComponent, names::kIntensity},
     {names::kSpotLightComponent, names::kOuterConeAngle},
     {names::kSpotLightComponent, names::kInnerConeAngle},

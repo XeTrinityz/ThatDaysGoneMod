@@ -722,6 +722,7 @@ constexpr std::string_view kBaseTypeCraftComponentType = "kBaseType_CraftCompone
 constexpr std::string_view kBaseTypeUtility = "kBaseType_Utility";
 constexpr std::string_view kBaseTypeCraftComponent = "kBaseType_CraftComponent";
 constexpr std::string_view kCraftComponent = "CraftComponent";
+constexpr std::string_view kWeaponPartLinkItem = "WeaponPartLinkItem";
 // Materials tab entries that are not crafting components, and the link types that group items.
 constexpr std::string_view kConsumableIdWaterHemlock = "kConsumableID_Herb_WaterHemlock";
 constexpr std::string_view kConsumableIdCedarSapling = "kConsumableID_Cedar_Sapling";

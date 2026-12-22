@@ -180,8 +180,39 @@ std::optional<std::vector<UObject*>> ItemsOfType(std::string_view baseTypeEntry)
     return items;
 }
 
+namespace {
+
+// InventoryItem.WeaponPartLinkItem. The part is null until the game looks it up.
+struct PartLink {
+    std::uint32_t key;
+    UObject* part;
+};
+
+// A suppressor's material item stands for a weapon part, and the inventory holds the part. The game's count and
+// remove take the item as given and find nothing. Its add query follows the link and fills it in.
+UObject* StoredAs(UObject* inventory, UObject* item)
+{
+    const sdk::ue::UProperty* property =
+        item ? sdk::reflect::FindProperty(sdk::ue::ClassOf(item), names::kWeaponPartLinkItem) : nullptr;
+    if (!property || sdk::ue::ElementSizeOf(property) != sizeof(PartLink)) {
+        return item;
+    }
+    const auto* link =
+        reinterpret_cast<const PartLink*>(reinterpret_cast<const std::byte*>(item) + sdk::ue::OffsetOf(property));
+    if (link->key == 0) {
+        return item;
+    }
+    if (!link->part) {
+        Room(inventory, item);
+    }
+    return link->part ? link->part : item;
+}
+
+}
+
 std::optional<std::int32_t> ItemCount(UObject* inventory, UObject* item)
 {
+    item = StoredAs(inventory, item);
     sdk::call::Params params(sdk::reflect::FindFunction(sdk::ue::ClassOf(inventory), names::kGetItemCount));
     if (!params.SetUObject(names::kItem, item) || !sdk::call::Invoke(inventory, params)) {
         return std::nullopt;
@@ -198,6 +229,7 @@ bool AddItem(UObject* inventory, UObject* item, std::int32_t count)
 
 bool RemoveItem(UObject* inventory, UObject* item, std::int32_t count)
 {
+    item = StoredAs(inventory, item);
     sdk::call::Params remove(sdk::reflect::FindFunction(sdk::ue::ClassOf(inventory), names::kRemoveItem));
     return remove.SetUObject(names::kItem, item) && remove.SetInt(names::kItemCount, count) &&
            sdk::call::Invoke(inventory, remove);
