@@ -4,4 +4,7 @@
 namespace tdgm::pages
 {
     void Add();
+
+    // One per page file.
+    void AddWeapons();
 }
