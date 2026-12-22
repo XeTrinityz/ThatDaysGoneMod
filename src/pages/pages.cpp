@@ -5,6 +5,7 @@ namespace tdgm::pages
     void Add()
     {
         AddPlayer();
+        AddBike();
         AddWeapons();
         AddItems();
         AddWorld();

@@ -6,6 +6,7 @@ namespace tdgm::pages
     void Add();
 
     // One per page file.
+    void AddBike();
     void AddItems();
     void AddPlayer();
     void AddProgress();
