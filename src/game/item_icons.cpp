@@ -97,7 +97,8 @@ Picture Icon(UObject* item)
         return {};
     }
     Slot& slot = slots[item];
-    if (slot.picture.view || slot.tries >= kMaxTries || !CanLoad()) {
+    slot.picture.waiting = !slot.picture.view && slot.tries < kMaxTries;
+    if (!slot.picture.waiting || !CanLoad()) {
         return slot.picture;
     }
     ++slot.tries;
@@ -109,9 +110,15 @@ Picture Icon(UObject* item)
         }
         return slot.picture;
     }
+    if (sdk::engine::NameEquals(sdk::ue::NameOf(texture), names::kIconSpacer)) {
+        xt::log::Info("item icon: {} has a blank one", items_kit::ItemName(item));
+        slot.tries = kMaxTries;
+        slot.picture.waiting = false;
+        return slot.picture;
+    }
     auto* view = static_cast<ID3D11ShaderResourceView*>(ViewOf(texture));
     if (view) {
-        slot.picture = {view, AspectOf(view)};
+        slot.picture = {view, AspectOf(view), false};
         D3D11_SHADER_RESOURCE_VIEW_DESC desc;
         view->GetDesc(&desc);
         xt::log::Info("item icon: {} ready, {} format {} aspect {:.2f} after {} tries", items_kit::ItemName(item),

@@ -14,6 +14,8 @@ struct Picture {
     void* view = nullptr;
     // Width over height. 1 until the view is ready.
     float aspect = 1.0f;
+    // True while there is no view yet and the item is still being asked for one.
+    bool waiting = false;
 };
 
 // Game thread. The item's icon. The game loads it in the background the first time, so a long list fills in over a

@@ -806,6 +806,8 @@ constexpr std::string_view kRarityUnique = "Unique";
 // An item's menu icon. IconTexture loads it when it is not loaded yet and returns the Texture2D.
 constexpr std::string_view kIconTexture = "IconTexture";
 constexpr std::string_view kTexture2D = "Texture2D";
+// The blank texture the game gives an item that has no icon of its own.
+constexpr std::string_view kIconSpacer = "Spacer";
 
 // Camera. The free camera is the game's own debug camera switch.
 constexpr std::string_view kSwitchCameraDebugMode = "SwitchCameraDebugMode";

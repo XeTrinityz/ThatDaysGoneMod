@@ -39,6 +39,9 @@ constexpr WeaponSection kWeaponSections[] = {
 constexpr std::string_view kConditions[] = {names::kRarityDilapidated, names::kRarityCommon, names::kRarityUncommon,
                                             names::kRarityRare, names::kRarityMythicRare};
 
+// The suppressors.
+constexpr std::string_view kSingleTypes[] = {names::kCraftComponentTypeGunAccessory};
+
 std::string LabelOf(const UObject* item)
 {
     const sdk::ue::UProperty* name =
@@ -101,10 +104,16 @@ std::optional<std::vector<Item>> Weapons()
             const bool locker = !melee && Named(weapon, names::kPlayerGuns);
             const bool crafted = !melee && Named(weapon, names::kCraftedGuns);
             if (locker || crafted || (melee && Named(weapon, names::kPlayerMelee))) {
+                // A crafted gun is held the way a throwable is. The item count stays at 0 and its ammo is the count.
+                const auto ammo = crafted ? ReadByte(weapon, names::kInventoryWeaponItem, sdk::symbols::kWeaponItemAmmo)
+                                          : std::nullopt;
+                const bool counted = ammo && *ammo != 0;
                 Push(out, {.item = weapon,
+                           .ammo = counted ? ammo : std::nullopt,
                            .gun = locker,
                            .melee = melee,
                            .condition = locker ? ConditionOf(weapon) : 0,
+                           .thrown = counted,
                            .group = group,
                            .section = std::string(section.label)});
             }
@@ -145,7 +154,7 @@ std::optional<std::vector<Item>> OfTypes(UObject* inventory, std::span<const std
         }
         for (UObject* item : *items) {
             if (!Named(item, kHiddenConsumables) && IsStory(inventory, item) == story) {
-                Push(out, {.item = item});
+                Push(out, {.item = item, .single = LinksTo(item, kSingleTypes)});
             }
         }
     }

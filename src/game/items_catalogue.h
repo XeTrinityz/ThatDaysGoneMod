@@ -24,6 +24,8 @@ struct Item {
     int condition = 0;
     // Thrown items at none are added as their weapon item, since a set count reaches them only in the item wheel.
     bool thrown = false;
+    // Carried one at most, so it shows as owned or not.
+    bool single = false;
     // The section's place in the tab. Names sort inside it.
     std::size_t group = 0;
     std::string key;

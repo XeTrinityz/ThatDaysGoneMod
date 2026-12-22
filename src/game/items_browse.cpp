@@ -102,15 +102,14 @@ bool Owned(const Held& held)
 
 std::string ValueOf(const Item& item, const Held& held)
 {
-    if (item.gun) {
+    // Deacon holds one melee weapon and can't store another, so a count says nothing.
+    if (item.gun || item.melee) {
         return held.inLocker ? "In Locker" : (held.count > 0 ? "In Hand" : "");
     }
+    if (item.single) {
+        return Owned(held) ? "Owned" : "";
+    }
     return held.max ? std::format("{} / {}", held.count, *held.max) : std::to_string(held.count);
-}
-
-bool Shows(Show show, const Held& held)
-{
-    return show == Show::All || (show == Show::Owned) == Owned(held);
 }
 
 std::optional<std::unordered_set<const UObject*>> LockerFor(Kind kind)
@@ -171,7 +170,7 @@ const char* Change(UObject* inventory, const Item& item, std::int32_t amount, bo
     if (give) {
         const std::int32_t room = Room(inventory, item.item).value_or(0);
         if (room <= 0) {
-            return "Already full.";
+            return item.single ? "You already have one." : "Already full.";
         }
         return AddItem(inventory, item.item, amount > 0 ? std::min(amount, room) : room) ? nullptr
                                                                                           : "The game refused it.";
@@ -196,32 +195,6 @@ const char* ChangeOne(Kind kind, std::string_view key, std::int32_t amount, bool
         xt::log::Info("items browse: {} {}", give ? "gave" : "removed", item->key);
     }
     return failure;
-}
-
-progress::Change ChangeShown(Kind kind, Show show, std::int32_t amount, bool give)
-{
-    UObject* inventory = Inventory();
-    const auto* items = inventory ? Items(kind, inventory) : nullptr;
-    if (!items) {
-        return {progress::Outcome::NotLoaded};
-    }
-    // Copied, since giving can change what the locker and the inventory hold.
-    const auto locker = LockerFor(kind);
-    std::vector<const Item*> shown;
-    for (const Item& item : *items) {
-        if (Shows(show, HeldOf(inventory, item, locker ? &*locker : nullptr))) {
-            shown.push_back(&item);
-        }
-    }
-    progress::Change change{progress::Outcome::Nothing};
-    for (const Item* item : shown) {
-        if (!Change(inventory, *item, amount, give)) {
-            xt::log::Info("items browse: {} {}", give ? "gave" : "removed", item->key);
-            change.outcome = progress::Outcome::Done;
-            ++change.count;
-        }
-    }
-    return change;
 }
 
 }
@@ -250,7 +223,7 @@ const char* Missing(Kind kind)
     return nullptr;
 }
 
-std::vector<Row> Rows(Kind kind, Show show)
+std::vector<Row> Rows(Kind kind)
 {
     UObject* inventory = Inventory();
     const auto* items = inventory ? Items(kind, inventory) : nullptr;
@@ -261,11 +234,9 @@ std::vector<Row> Rows(Kind kind, Show show)
     std::vector<Row> rows;
     for (const Item& item : *items) {
         const Held held = HeldOf(inventory, item, locker ? &*locker : nullptr);
-        if (Shows(show, held)) {
-            const item_icons::Picture icon = item_icons::Icon(item.item);
-            rows.push_back(
-                {item.key, item.label, ValueOf(item, held), item.section, icon.view, icon.aspect, item.condition});
-        }
+        const item_icons::Picture icon = item_icons::Icon(item.item);
+        rows.push_back({item.key, item.label, ValueOf(item, held), item.section, icon.view, icon.waiting,
+                        item.condition, Owned(held)});
     }
     return rows;
 }
@@ -278,16 +249,6 @@ const char* Give(Kind kind, std::string_view key, std::int32_t amount)
 const char* Remove(Kind kind, std::string_view key, std::int32_t amount)
 {
     return ChangeOne(kind, key, amount, false);
-}
-
-progress::Change GiveShown(Kind kind, Show show, std::int32_t amount)
-{
-    return ChangeShown(kind, show, amount, true);
-}
-
-progress::Change RemoveShown(Kind kind, Show show, std::int32_t amount)
-{
-    return ChangeShown(kind, show, amount, false);
 }
 
 }
