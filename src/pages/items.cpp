@@ -40,7 +40,7 @@ namespace tdgm::pages
             const char* emptyAsk;
         };
 
-        // Each kind with what its refill does, in Ironhorse's words.
+        // Each kind with what its refill does.
         constexpr Stock Stocks[] = {
             {Kind::Ammo, "ammo", "Ammo", game::items::MissingAmmo, "Every ammo type in reserve.",
                 "Sets the reserve of every ammo type Refill Ammo fills to zero. Loaded clips stay."},

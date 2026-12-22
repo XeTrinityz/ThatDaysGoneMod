@@ -10,7 +10,7 @@
 #include <format>
 #include <string_view>
 
-// What the Progress rows say after a change to the save, in Ironhorse's words.
+// What the Progress rows say after a change to the save.
 namespace tdgm::pages::progress_report
 {
     // A change that worked says how many, like "Learned 30 skills.". With no noun it's just "Collected 12.".

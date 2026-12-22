@@ -1,6 +1,5 @@
 ## 2.0.0
 
-- Ironhorse is now That Days Gone Mod. Delete plugins/Ironhorse.asi before you start the game, since the two can't run together. Ironhorse settings don't carry over.
 - The menu is new. Keyboard and mouse gets a window you click around in, and a controller gets a sheet at the side. It follows whatever you used last.
 - The menu opens before a save is loaded. Gameplay rows stay locked until one is.
 - Bike has a new Accents tab with the mechanic's custom accents. Unlock All Paints unlocks them too.

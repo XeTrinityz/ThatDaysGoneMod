@@ -183,7 +183,7 @@ namespace tdgm::pages
                 },
                 1, "", "Takes you there."};
             catalog::AddBrowser(page, tabName, places);
-            // Closest first, as Ironhorse had it.
+            // Closest first.
             if (places->sort)
                 places->sort->Pick(2);
             locks::Gameplay(places, MissingPlaces);

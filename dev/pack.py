@@ -33,8 +33,7 @@ INSTALL = """That Days Gone Mod {version} for Days Gone (Steam)
 1. Copy everything in this zip into Days Gone\\BendGame\\Binaries\\Win64
    You end up with winmm.dll next to DaysGone.exe, and plugins\\ThatDaysGoneMod.asi.
    If another mod already gave you an ASI loader, keep yours and copy only the plugins folder.
-2. If you had Ironhorse, delete plugins\\Ironhorse.asi. The two can't run together.
-3. Start the game. Press F1 to open the menu, or press both sticks in on a controller.
+2. Start the game. Press F1 to open the menu, or press both sticks in on a controller.
 
 Settings and logs are kept in plugins\\ThatDaysGoneMod.
 To remove the mod, delete plugins\\ThatDaysGoneMod.asi and the plugins\\ThatDaysGoneMod folder.

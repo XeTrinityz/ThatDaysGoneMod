@@ -5,7 +5,7 @@ namespace xt
     class Feature;
 }
 
-// Why a row can't be used right now. Ironhorse's rules: a row whose symbol is missing in this build locks for good,
+// Why a row can't be used right now. A row whose symbol is missing in this build locks for good,
 // and gameplay rows also lock with no save loaded, while the engine check failed and during a Horde Assault run.
 // Cosmetic rows, like Camera and HUD, only lock for a missing symbol.
 namespace tdgm::pages::locks

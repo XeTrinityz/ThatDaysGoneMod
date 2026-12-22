@@ -2,7 +2,7 @@
 
 An in-game mod menu for Days Gone on PC. It works with keyboard and mouse or a controller, and nothing changes in the game until you turn a row on.
 
-This is the mod that used to be called Ironhorse. It does everything Ironhorse did. The menu is new and runs on [xtkit](https://github.com/XeTrinityz/xtkit), the kit my mods share.
+The menu runs on [xtkit](https://github.com/XeTrinityz/xtkit), the kit my mods share.
 
 ## What it does
 
@@ -36,10 +36,6 @@ Gameplay rows stay locked until a save is loaded. They also lock during a Horde 
 If another mod already gave you an ASI loader, keep yours and copy only the `plugins` folder.
 
 When you update, copy the new files over the old ones. Your settings stay.
-
-### Coming from Ironhorse
-
-Delete `plugins\Ironhorse.asi` first. The two can't run together. You can delete the `plugins\Ironhorse` folder too. Ironhorse settings don't carry over, so set your rows again in the new menu.
 
 ## Controls
 
