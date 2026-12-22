@@ -9,6 +9,7 @@ namespace tdgm::pages
     void AddBike();
     void AddItems();
     void AddPlayer();
+    void AddTeleport();
     void AddProgress();
     void AddWeapons();
     void AddWorld();

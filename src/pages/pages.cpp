@@ -8,6 +8,7 @@ namespace tdgm::pages
         AddBike();
         AddWeapons();
         AddItems();
+        AddTeleport();
         AddWorld();
         AddProgress();
     }
