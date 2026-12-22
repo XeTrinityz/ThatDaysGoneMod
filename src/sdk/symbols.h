@@ -54,6 +54,8 @@ inline constexpr Member kFunctions[] = {
     {names::kInventoryBikePartStorage, names::kApplyToVehicle},
     {names::kInventoryBikePartStorage, names::kUnlockSkin},
     {names::kInventoryBikePartStorage, names::kApplyBikeSkin},
+    {names::kDLCGameplayStatics, names::kGetEquippedBikeSkinBP},
+    {names::kDLCGameplayStatics, names::kEquipBikeSkinBP},
     {names::kCharacterMovementComponent, names::kSetMovementMode},
     {names::kCharacterMovementComponent, names::kIsMovingOnGround},
     {names::kPawn, names::kGetLastMovementInputVector},

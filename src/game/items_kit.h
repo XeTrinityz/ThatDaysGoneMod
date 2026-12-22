@@ -36,6 +36,8 @@ bool LinksTo(const sdk::ue::UObject* item, std::span<const std::string_view> key
 
 // True when the item's ItemTagContainer holds the tag. The container's tag array is native, so it is read by layout.
 bool HasTag(const sdk::ue::UObject* item, std::string_view tag);
+// The first tag in the item's ItemTagContainer that starts with the prefix.
+std::optional<sdk::ue::FName> TagWith(const sdk::ue::UObject* item, std::string_view prefix);
 // True when HasTag can work in this game build.
 bool HasItemTags();
 

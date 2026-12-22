@@ -102,27 +102,43 @@ bool LinksTo(const UObject* item, std::span<const std::string_view> keys)
     return link && Named(link, keys);
 }
 
-bool HasTag(const UObject* item, std::string_view tag)
+namespace {
+
+// The first tag of the item's ItemTagContainer that passes the test.
+template <typename Test> std::optional<sdk::ue::FName> FirstTag(const UObject* item, Test&& test)
 {
     const sdk::ue::UProperty* field = TagContainer();
     sdk::ue::UClass* type = sdk::reflect::FindClass(names::kInventoryItem);
     if (!item || !field || !type || !sdk::reflect::IsA(item, type)) {
-        return false;
+        return std::nullopt;
     }
     const std::byte* array =
         reinterpret_cast<const std::byte*>(item) + sdk::ue::OffsetOf(field) + sdk::offsets::kTagContainerTags;
     const auto* data = sdk::ue::Read<const std::byte*>(array, 0);
     const auto count = sdk::ue::Read<std::int32_t>(array, sizeof(void*));
     if (!data || count <= 0 || count > kMaxItemTags) {
-        return false;
+        return std::nullopt;
     }
     for (std::int32_t i = 0; i < count; ++i) {
         const auto at = static_cast<std::size_t>(i) * sdk::offsets::kGameplayTagSize;
-        if (sdk::engine::NameEquals(sdk::ue::Read<sdk::ue::FName>(data, at), tag)) {
-            return true;
+        const auto tag = sdk::ue::Read<sdk::ue::FName>(data, at);
+        if (test(tag)) {
+            return tag;
         }
     }
-    return false;
+    return std::nullopt;
+}
+
+}
+
+bool HasTag(const UObject* item, std::string_view tag)
+{
+    return FirstTag(item, [&](sdk::ue::FName name) { return sdk::engine::NameEquals(name, tag); }).has_value();
+}
+
+std::optional<sdk::ue::FName> TagWith(const UObject* item, std::string_view prefix)
+{
+    return FirstTag(item, [&](sdk::ue::FName name) { return sdk::engine::NameStartsWith(name, prefix); });
 }
 
 bool HasItemTags()

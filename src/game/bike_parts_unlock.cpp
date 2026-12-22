@@ -1,9 +1,11 @@
 #include "game/bike_parts.h"
 
 #include "xt/core/log.h"
+#include "game/bike_accents.h"
 #include "game/bike_paint.h"
 #include "game/bike_parts_own.h"
 #include "game/bike_parts_shop.h"
+#include "sdk/engine.h"
 
 #include <algorithm>
 #include <optional>
@@ -57,6 +59,12 @@ Unlock UnlockAllPaints()
             ++result.added;
         }
     }
+    for (const FName tag : bike_accents::Tags()) {
+        if (paint::Unlock(storage, tag)) {
+            xt::log::Info("unlock bike paints: {}", sdk::engine::NameToString(tag));
+            ++result.added;
+        }
+    }
     return result;
 }
 
@@ -87,13 +95,19 @@ std::optional<readout::Value> UnlockedPaints()
         return std::nullopt;
     }
     readout::Value value{0, 0};
+    const auto count = [&](FName wanted) {
+        ++*value.max;
+        const bool has = std::ranges::any_of(
+            *unlocked, [&](FName tag) { return tag.index == wanted.index && tag.number == wanted.number; });
+        value.value += has ? 1 : 0;
+    };
     for (const Part& part : *parts) {
         if (IsPaint(part)) {
-            ++*value.max;
-            const bool has = std::ranges::any_of(
-                *unlocked, [&](FName tag) { return tag.index == part.tag.index && tag.number == part.tag.number; });
-            value.value += has ? 1 : 0;
+            count(part.tag);
         }
+    }
+    for (const FName tag : bike_accents::Tags()) {
+        count(tag);
     }
     return value;
 }

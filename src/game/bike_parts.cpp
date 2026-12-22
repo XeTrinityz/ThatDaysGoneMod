@@ -31,41 +31,20 @@ bool Same(FName a, FName b)
     return a.index == b.index && a.number == b.number;
 }
 
-bool Shown(const Part& part, Show show)
+Paints PaintOf(Skin skin)
 {
-    if (part.skin != Skin::None) {
-        return false;
+    switch (skin) {
+    case Skin::Paint:
+        return Paints::Paint;
+    case Skin::Frame:
+        return Paints::Frame;
+    case Skin::Decal:
+        return Paints::Decals;
+    case Skin::None:
+    case Skin::Other:
+        break;
     }
-    switch (show) {
-    case Show::All:
-        return true;
-    case Show::Stats:
-        return part.slotHasStats;
-    case Show::Looks:
-        return !part.slotHasStats;
-    }
-    return true;
-}
-
-bool Shown(const Part& part, Paints show, std::size_t finish)
-{
-    if (part.skin == Skin::None) {
-        return false;
-    }
-    if (part.finish >= 0 && static_cast<std::size_t>(part.finish) != finish) {
-        return false;
-    }
-    switch (show) {
-    case Paints::All:
-        return true;
-    case Paints::Paint:
-        return part.skin == Skin::Paint;
-    case Paints::Frame:
-        return part.skin == Skin::Frame;
-    case Paints::Decals:
-        return part.skin == Skin::Decal;
-    }
-    return true;
+    return Paints::None;
 }
 
 // What the storage holds, read once for a whole list.
@@ -105,8 +84,7 @@ const char* StateText(const Part& part, const State& state)
     return unlocked ? "Owned" : "Locked";
 }
 
-template <typename Filter>
-std::vector<Row> RowsWhere(Filter shown)
+std::vector<Row> RowsWhere(bool paints)
 {
     std::vector<Row> rows;
     const auto* parts = shop::Parts();
@@ -116,8 +94,9 @@ std::vector<Row> RowsWhere(Filter shown)
     }
     const State state = ReadState(storage);
     for (const Part& part : *parts) {
-        if (shown(part)) {
-            rows.push_back({part.key, part.label, StateText(part, state), part.heading});
+        if ((part.skin != Skin::None) == paints) {
+            rows.push_back({part.key, part.label, StateText(part, state), part.heading, part.slotHasStats,
+                            PaintOf(part.skin), part.finish});
         }
     }
     return rows;
@@ -169,9 +148,9 @@ const char* MissingReset()
     return own::Missing();
 }
 
-std::vector<Row> Rows(Show show)
+std::vector<Row> Rows()
 {
-    return RowsWhere([show](const Part& part) { return Shown(part, show); });
+    return RowsWhere(false);
 }
 
 std::span<const std::string_view> Finishes()
@@ -179,9 +158,9 @@ std::span<const std::string_view> Finishes()
     return names::kSkinFinishes;
 }
 
-std::vector<Row> PaintRows(Paints show, std::size_t finish)
+std::vector<Row> PaintRows()
 {
-    return RowsWhere([show, finish](const Part& part) { return Shown(part, show, finish); });
+    return RowsWhere(true);
 }
 
 const char* Fit(std::string_view key)

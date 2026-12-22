@@ -17,10 +17,8 @@ const char* MissingParts();
 const char* MissingPaints();
 const char* MissingReset();
 
-// The Parts list filter. Stats are slots where a part changes speed, durability or the like.
-enum class Show : std::uint8_t { All, Stats, Looks };
-// The Paint list filter.
-enum class Paints : std::uint8_t { All, Paint, Frame, Decals };
+// What a paint goes on. None is one with no paint slot.
+enum class Paints : std::uint8_t { None, Paint, Frame, Decals };
 
 struct Row {
     std::string key;
@@ -28,17 +26,21 @@ struct Row {
     // Fitted, Owned or Locked.
     std::string value;
     std::string slot;
+    // A part whose slot changes speed, durability or the like. The rest only change looks.
+    bool stats = false;
+    Paints paint = Paints::None;
+    // An index into Finishes, or -1 for a part and for a paint with none, such as Standard.
+    std::int8_t finish = -1;
 };
 
 // Game thread. Every part the mechanics sell, grouped by slot. Empty before the save is loaded.
-std::vector<Row> Rows(Show show);
+std::vector<Row> Rows();
 
-// Display names of the paint finishes. PaintRows takes an index into this list.
+// Display names of the paint finishes.
 std::span<const std::string_view> Finishes();
 
-// Game thread. Every paint, frame paint and tank decal the mechanics sell. Paint comes in one finish at a time. A
-// paint with no finish, such as Standard, shows under every finish. Empty before the save is loaded.
-std::vector<Row> PaintRows(Paints show, std::size_t finish);
+// Game thread. Every paint, frame paint and tank decal the mechanics sell, by finish. Empty before the save is loaded.
+std::vector<Row> PaintRows();
 
 // Game thread. Owns and fits the part, or unlocks and applies the paint. Null when it did, else why not.
 const char* Fit(std::string_view key);
@@ -62,7 +64,8 @@ struct Unlock {
     int added = 0;
 };
 
-// Game thread. Owns every part, or unlocks every paint, the mechanics sell. Nothing is fitted.
+// Game thread. Owns every part, or unlocks every paint the mechanics sell and every custom accent. Nothing is
+// fitted.
 Unlock UnlockAllParts();
 Unlock UnlockAllPaints();
 

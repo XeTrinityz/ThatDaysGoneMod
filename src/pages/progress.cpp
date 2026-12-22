@@ -174,10 +174,11 @@ namespace tdgm::pages
                 "Owns every part the mechanics sell, so you can fit any of them at a mechanic or on the Bike page. "
                 "Nothing is fitted. This saves for good.");
             Reads(parts, game::bike_parts::OwnedParts);
-            auto* paints = ForGood(Act("progress.unlocks.bike_paints", "Unlock All Paints", "Every paint and decal.",
+            auto* paints = ForGood(Act("progress.unlocks.bike_paints", "Unlock All Paints", "Every paint, decal and accent.",
                                        [] { return progress_report::Unlocked(game::bike_parts::UnlockAllPaints()); },
                                        game::bike_parts::MissingPaints),
-                "Unlocks every paint and decal the mechanics sell. Nothing is applied. This saves for good.");
+                "Unlocks every paint and decal the mechanics sell, and every custom accent. Nothing is applied. This saves "
+                "for good.");
             Reads(paints, game::bike_parts::UnlockedPaints);
             auto* weapons = ForGood(Act("progress.unlocks.weapons", "Unlock All Weapons", "Every gun into the camp locker.",
                                         [] {

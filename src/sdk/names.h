@@ -314,6 +314,8 @@ constexpr std::string_view kStoredSkinTank = "Stored_EquippedSkinTagTank";
 constexpr std::string_view kSkinPaintPrefix = "Item.BikePart.Theme.Paint.";
 constexpr std::string_view kSkinBasePrefix = "Item.BikePart.Theme.Base.";
 constexpr std::string_view kSkinDecalPrefix = "Item.BikePart.Theme.Decal.";
+// Custom accents. They go on the decal slot.
+constexpr std::string_view kSkinTankPrefix = "Item.BikePart.Theme.Tank.";
 // The finish is the tag part after the paint prefix, as in Item.BikePart.Theme.Paint.Matte.Burgundy.
 constexpr std::string_view kSkinFinishes[] = {"Gloss", "Matte", "Metallic"};
 constexpr std::string_view kHowLong = "HowLong";
@@ -626,6 +628,11 @@ constexpr std::string_view kSetInjectorUsed = "SetInjectorUsed";
 constexpr std::string_view kInjectorUsed = "InjectorUsed";
 // Horde Assault items. A static with no parameters that writes the Horde Assault profile.
 constexpr std::string_view kDLCGameplayStatics = "DLCGameplayStatics";
+constexpr std::string_view kGetEquippedBikeSkinBP = "GetEquippedBikeSkinBP";
+constexpr std::string_view kEquipBikeSkinBP = "EquipBikeSkinBP";
+// The challenge skin that means none is on.
+constexpr std::string_view kDlcBikeDefault = "DLC.Bike.Default";
+constexpr std::string_view kKey = "Key";
 constexpr std::string_view kGiveAllItemsBP = "GiveAllItemsBP";
 // XP multiplier. The player pawn's difficulty data scales earned XP by one float per difficulty.
 constexpr std::string_view kDifficultyDataAsset = "DifficultyDataAsset";
