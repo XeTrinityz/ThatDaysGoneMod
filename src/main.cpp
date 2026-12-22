@@ -9,5 +9,5 @@ XT_MOD({
     .version = MOD_VERSION,
     .pages = &tdgm::pages::Add,
     .start = &tdgm::start::Start,
-    .ticks = {.refresh = &tdgm::start::Refresh},
+    .ticks = {.frame = &tdgm::pages::Frame, .refresh = &tdgm::start::Refresh},
 });

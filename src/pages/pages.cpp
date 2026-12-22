@@ -4,6 +4,7 @@ namespace tdgm::pages
 {
     void Add()
     {
+        AddPlayer();
         AddWeapons();
     }
 }

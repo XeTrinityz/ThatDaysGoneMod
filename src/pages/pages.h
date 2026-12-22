@@ -6,5 +6,9 @@ namespace tdgm::pages
     void Add();
 
     // One per page file.
+    void AddPlayer();
     void AddWeapons();
+
+    // Game thread, once per frame, for rows that move with the frame.
+    void Frame();
 }
