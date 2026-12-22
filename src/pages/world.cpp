@@ -165,7 +165,7 @@ namespace tdgm::pages
             };
             locks::Gameplay(difficulty, game::world_rules::MissingDifficulty);
 
-            Add(tab, "Game", {speed, difficulty}).Look("gauge", "blue");
+            Add(tab, "Game", {speed, difficulty}).Look("gamepad", "blue");
         }
 
         void AddRoads(catalog::Tab& tab)
@@ -176,7 +176,7 @@ namespace tdgm::pages
                         game::threats::SetNoAmbushes, game::threats::MissingNoAmbushes)),
                     Unsaved(Switch("world.quiet_roads", "Quiet Roads", "No roadside events at all.",
                         game::world_rules::SetQuietRoads, game::world_rules::MissingQuietRoads)),
-                }).Look("car", "teal");
+                }).Look("road", "teal");
         }
 
         void AddEnemies(catalog::Tab& tab)
@@ -199,7 +199,7 @@ namespace tdgm::pages
                     Switch("world.freeze_enemies", "Freeze Enemies", "Enemies near you stop. Hordes don't.",
                         game::combat::SetFreezeEnemies, game::combat::MissingFreezeEnemies),
                     kill,
-                }).Look("skull", "rose");
+                }).Look("horde", "rose");
         }
     }
 

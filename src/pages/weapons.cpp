@@ -31,7 +31,7 @@ namespace tdgm::pages
                     game::weapons::SetInfiniteAmmo, game::weapons::MissingInfiniteAmmo),
                 Switch("weapons.infinite_clip", "Infinite Clip", "The magazine never empties.",
                     game::weapons_clip::SetInfiniteClip, game::weapons_clip::MissingInfiniteClip),
-            }).Look("bullet", "amber");
+            }).Look("magazine", "amber");
 
         Add(tab, "Damage",
             {
@@ -55,7 +55,7 @@ namespace tdgm::pages
                     game::weapons_fire::SetRapidFire, game::weapons_fire::MissingRapidFire),
                 Scale("weapons.reload_speed", "Reload Speed", "Reloads play faster.", 1.0f, 5.0f, 0.5f, 1.0f, "x",
                     game::weapons_fire::SetReloadSpeed, game::weapons_fire::MissingReloadSpeed),
-            }).Look("crosshair", "blue");
+            }).Look("rifle", "blue");
 
         Add(tab, "Durability",
             {
@@ -64,12 +64,12 @@ namespace tdgm::pages
                     game::weapons_durability::MissingInfiniteDurability),
                 Switch("weapons.infinite_suppressor", "Infinite Suppressor Durability", "Suppressors never wear out.",
                     game::weapons::SetInfiniteSuppressor, game::weapons::MissingInfiniteSuppressor),
-            }).Look("wrench", "emerald");
+            }).Look("toolbox", "emerald");
 
         Add(tab, "Stealth",
             {
                 Switch("weapons.silent", "Silent Weapons", "Enemies can't hear your shots.",
                     game::weapons::SetSilentWeapons, game::weapons::MissingSilentWeapons),
-            }).Look("eye-off", "purple");
+            }).Look("silencer", "purple");
     }
 }

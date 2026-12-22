@@ -76,7 +76,7 @@ namespace tdgm::pages
                 "Survival Vision reaches further.", 1.0f, 5.0f, 0.5f, 1.0f, "x",
                 game::player_vision::SetRangeScale, game::player_vision::MissingRange);
             vision->text = GameAtOne;
-            Add(tab, "Survival", {stamina, focus, vision}).Look("eye", "amber");
+            Add(tab, "Survival", {stamina, focus, vision}).Look("binoculars", "amber");
 
             noclipSpeed = Scale("player.deacon.noclip_speed", "Noclip Speed", "How fast Noclip flies.", 5.0f, 60.0f,
                 5.0f, 15.0f, " m/s", nullptr, game::player_move::MissingNoclip);
@@ -92,7 +92,7 @@ namespace tdgm::pages
                     moveSpeed,
                     noclip,
                     noclipSpeed,
-                }).Look("move", "blue");
+                }).Look("footsteps", "blue");
 
             Add(tab, "Stealth",
                 {
@@ -153,7 +153,7 @@ namespace tdgm::pages
                         Beam::Brightness),
                     beam("player.camera.flashlight_width", "Beam Width", "How wide the beam is.", 0.5f, 3.0f, Beam::Width),
                     beam("player.camera.flashlight_reach", "Reach", "How far the beam reaches.", 0.5f, 1.5f, Beam::Reach),
-                }).Look("sun", "amber");
+                }).Look("flashlight", "amber");
 
             Add(tab, "HUD",
                 {

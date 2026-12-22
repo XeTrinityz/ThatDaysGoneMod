@@ -105,7 +105,7 @@ namespace tdgm::pages
                 "Buys every skill you can reach, free. Your skill points stay. This saves for good.");
             auto* pointsLeft = Stat("progress.deacon.skill_points", "Skill Points", game::progress::SkillPoints,
                 game::progress::MissingSkillPoints);
-            Add(tab, "Skills", {points, addPoints, learn}).Look("star", "amber").Show(pointsLeft, "star");
+            Add(tab, "Skills", {points, addPoints, learn}).Look("skill-tree", "amber").Show(pointsLeft, "star");
 
             auto* xpScale = Scale("progress.deacon.xp_multiplier", "XP Multiplier", "Scales the XP you earn.", 1.0f, 10.0f,
                 0.5f, 1.0f, "x", game::progress_xp::SetXpScale, game::progress_xp::MissingXpScale);
@@ -139,7 +139,7 @@ namespace tdgm::pages
                 "Raises your level to the target, with the skill points of every level on the way. It never lowers it. "
                 "Past the max level it stops at the max. This saves for good.");
             Reads(setLevel, level::LevelAndMax);
-            Add(tab, "Level", {xpScale, xpAmount, addXp, target, setLevel}).Look("bolt", "purple");
+            Add(tab, "Level", {xpScale, xpAmount, addXp, target, setLevel}).Look("rank", "purple");
 
             const auto injector = [](const char* id, const char* label, level::Stat stat, const char* name) {
                 auto* row = ForGood(Act(id, label, "Uses every NERO injector on it.",
@@ -154,7 +154,7 @@ namespace tdgm::pages
                     injector("progress.deacon.injectors_health", "Max Health", level::Stat::Health, "health"),
                     injector("progress.deacon.injectors_stamina", "Max Stamina", level::Stat::Stamina, "stamina"),
                     injector("progress.deacon.injectors_focus", "Max Focus", level::Stat::Focus, "focus"),
-                }).Look("flask", "rose");
+                }).Look("syringe", "rose");
         }
 
         void AddUnlocks(catalog::Page& page)
@@ -241,14 +241,14 @@ namespace tdgm::pages
             Add(tab, "Camp", {camp, credits, trust, maxTrust})
                 .Look("tent", "amber")
                 .Show(campCredits, "coin")
-                .Show(campTrust, "users");
+                .Show(campTrust, "handshake");
 
             auto* everywhere = ForGood(Act("progress.camps.max_trust_all", "Max Trust at Every Camp", "Fills all five.",
                                            [] { return Explain(game::camps::MaxTrustEverywhere()); },
                                            game::camps::MissingMaxTrust),
                 "Fills trust at all five camps. This saves for good.");
             Reads(everywhere, game::camps::AtFullTrust);
-            Add(tab, "Every Camp", {everywhere}).Look("users", "blue");
+            Add(tab, "Every Camp", {everywhere}).Look("handshake", "blue");
         }
 
         void AddMap(catalog::Page& page)
@@ -301,7 +301,7 @@ namespace tdgm::pages
             }
             auto& collectibles = Add(tab, "Collectibles", {});
             collectibles.rows = std::move(kinds);
-            collectibles.Look("gift", "purple");
+            collectibles.Look("cassette", "purple");
         }
 
         void AddStats(catalog::Page& page)
@@ -326,7 +326,7 @@ namespace tdgm::pages
                         game::completion::MissingCounts),
                     Count("progress.stats.camp_jobs", "Camp Jobs", "Camp jobs you finished.", game::completion::CampJobs,
                         game::completion::MissingCounts),
-                }).Look("globe", "teal");
+                }).Look("chart", "teal");
         }
     }
 

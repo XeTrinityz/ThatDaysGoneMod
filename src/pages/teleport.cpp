@@ -2,6 +2,7 @@
 
 #include "game/places.h"
 #include "game/teleport.h"
+#include "pages/keys.h"
 #include "pages/rows.h"
 #include "xt/features/browser.h"
 #include "xt/features/catalog.h"
@@ -14,6 +15,7 @@
 #include <mutex>
 #include <tuple>
 #include <unordered_map>
+#include <utility>
 #include <charconv>
 #include <format>
 #include <memory>
@@ -119,6 +121,33 @@ namespace tdgm::pages
             "Nearby Historical Markers", "Nearby Fuel"};
         static_assert(std::size(KindNames) == static_cast<size_t>(Kind::Fuel) + 1);
 
+        // Each kind's glyph, in the order of Kind.
+        constexpr const char* KindSymbols[] = {"book", "chat", "clipboard", "tent", "cabin", "medkit", "flask", "hive",
+            "trap", "bunker", "signpost", "fuel"};
+        static_assert(std::size(KindSymbols) == std::size(KindNames));
+
+        // The storylines and their titles only exist in the game, so they take these in the game's order and
+        // neighbours differ. None of them stands for a kind.
+        constexpr const char* StorylineSymbols[] = {"campfire", "radio", "wolf", "helicopter", "envelope", "skull",
+            "binoculars", "storm", "key", "medal", "microphone", "moon", "footsteps", "flame", "handshake", "calendar",
+            "road", "compass"};
+
+        // A job on a place keeps the story kind while the place has no marker of its own, so only its name tells.
+        constexpr std::pair<std::string_view, Kind> TellingNames[] = {{"Infestation", Kind::Infestation},
+            {"NERO Checkpoint", Kind::Checkpoint}, {"NERO Research", Kind::ResearchSite}, {"Ambush Camp", Kind::AmbushCamp}};
+
+        const char* SymbolOf(const Marker& marker)
+        {
+            Kind kind = marker.kind;
+            if (kind == Kind::Story)
+                for (const auto& [text, told] : TellingNames)
+                    if (marker.name.find(text) != std::string::npos)
+                        kind = told;
+            if (kind == Kind::Story && !marker.storyline.empty())
+                return StorylineSymbols[marker.storylineOrder % std::size(StorylineSymbols)];
+            return KindSymbols[static_cast<size_t>(kind)];
+        }
+
         const char* MissingPlaces()
         {
             const char* reason = game::teleport::MissingTeleport();
@@ -134,28 +163,6 @@ namespace tdgm::pages
         {
             return metres < 1000.0f ? std::format("{:.0f} m", metres) : std::format("{:.1f} km", metres / 1000.0f);
         }
-
-        // The browser keys entries by number and the game by text, so each list keeps the way back. Written on the game
-        // thread when the list is set and read there when Go runs.
-        struct Keys
-        {
-            std::mutex lock;
-            std::unordered_map<uint64_t, std::string> text;
-
-            uint64_t Add(const std::string& key)
-            {
-                const uint64_t number = std::hash<std::string>{}(key);
-                text[number] = key;
-                return number;
-            }
-
-            std::string Find(uint64_t number)
-            {
-                std::scoped_lock guard(lock);
-                const auto at = text.find(number);
-                return at == text.end() ? std::string() : at->second;
-            }
-        };
 
         // A list of places to go, refreshed from the map about once a second while the menu is open.
         Browser* AddPlaces(catalog::Page& page, const char* tabName, const char* id, std::vector<browse::Category> kinds,
@@ -205,6 +212,7 @@ namespace tdgm::pages
             entry.name = marker.name.empty() ? std::string("Unnamed place") : marker.name;
             entry.category = category;
             entry.values[0] = marker.metres;
+            entry.symbol = SymbolOf(marker);
             entry.group = std::move(group);
             return entry;
         }
@@ -212,7 +220,7 @@ namespace tdgm::pages
         void AddStory(catalog::Page& page)
         {
             AddPlaces(page, "Story", "teleport.story",
-                {{"Story", "book", "amber"}, {"Job Givers", "chat", "blue"}, {"Camp Jobs", "coin", "emerald"}},
+                {{"Story", "book", "amber"}, {"Job Givers", "chat", "blue"}, {"Camp Jobs", "clipboard", "emerald"}},
                 [](const std::vector<Marker>& markers, Keys& keys) {
                     std::vector<const Marker*> picked;
                     for (const Marker& marker : markers)
@@ -238,12 +246,11 @@ namespace tdgm::pages
         void AddMap(catalog::Page& page)
         {
             std::vector<browse::Category> kinds;
-            constexpr const char* Symbols[] = {"tent", "cabin", "medkit", "flask", "hive", "swords", "bunker", "signpost", "fuel"};
             constexpr const char* Tones[] = {"amber", "emerald", "rose", "purple", "rose", "amber", "blue", "teal", "amber"};
             for (size_t kind = static_cast<size_t>(Kind::Camp); kind < std::size(KindNames); ++kind)
             {
                 const size_t at = kind - static_cast<size_t>(Kind::Camp);
-                kinds.push_back({KindNames[kind], Symbols[at], Tones[at]});
+                kinds.push_back({KindNames[kind], KindSymbols[kind], Tones[at]});
             }
             AddPlaces(page, "Places", "teleport.places", std::move(kinds),
                 [](const std::vector<Marker>& markers, Keys& keys) {
@@ -315,7 +322,7 @@ namespace tdgm::pages
                             return game::teleport::JumpDown(metres(), BringBike()) ? Done() : Failed("No ground below.");
                         },
                         MissingLanding),
-                }).Look("move", "amber");
+                }).Look("jump", "amber");
         }
 
         void AddSaved(catalog::Page& page)
@@ -403,11 +410,11 @@ namespace tdgm::pages
                 slot->Remember(Write(spot));
                 return Done(std::format("Saved to {}.", slot->LabelCopy()));
             }, game::teleport::MissingTeleport);
-            Add(tab, "Save", {target, save}).Look("save", "blue");
+            Add(tab, "Save", {target, save}).Look("pin", "blue");
 
             auto& saved = Add(tab, "Saved Places", {});
             saved.rows = std::move(rows);
-            saved.Look("star", "purple");
+            saved.Look("bookmark", "purple");
         }
     }
 
