@@ -9,6 +9,7 @@ namespace tdgm::pages
     void AddPlayer();
     void AddProgress();
     void AddWeapons();
+    void AddWorld();
 
     // Game thread, once per frame, for rows that move with the frame.
     void Frame();

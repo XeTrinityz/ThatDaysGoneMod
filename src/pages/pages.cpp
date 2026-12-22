@@ -6,6 +6,7 @@ namespace tdgm::pages
     {
         AddPlayer();
         AddWeapons();
+        AddWorld();
         AddProgress();
     }
 }
