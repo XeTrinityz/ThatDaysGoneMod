@@ -1,0 +1,8 @@
+# The mod on Nexus. mod_id, file and file_name come from python dev/nexus.py info.
+game = "daysgone"
+page = 1086
+mod_id = "16333760627774"
+file = "8660124"
+file_name = "That Days Gone Mod"
+# Moves the old main file to the archive when a new version goes up.
+archive_old = true

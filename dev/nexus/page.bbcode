@@ -1,0 +1,64 @@
+[size=4][b]Description[/b][/size]
+An in-game mod menu for Days Gone on PC. Press F1, or press both sticks in on a controller.
+
+This is the mod that used to be called Ironhorse. It does everything Ironhorse did, with a new menu.
+
+Each row says what it does when you move onto it. The game keeps running while the menu is open, so you can still move, look, shoot and ride. Most rows are switches, and turning one off puts the game back how it was. Some rows are one-off actions. Anything that changes your save for good asks first.
+
+Gameplay rows stay locked until a save is loaded. They also lock during a Horde Assault run so they can't touch your scores. Anything you had on comes back after the run.
+
+[size=4][b]Installation instructions[/b][/size]
+[list=1]
+[*]Open the game folder. In Steam, right-click Days Gone, then Manage, then Browse local files.[/*]
+[*]Copy everything from the zip into [b]BendGame/Binaries/Win64[/b]. You end up with [b]winmm.dll[/b] next to [b]DaysGone.exe[/b], and [b]plugins/ThatDaysGoneMod.asi[/b].[/*]
+[*]If you had Ironhorse, delete [b]plugins/Ironhorse.asi[/b]. The two can't run together, and Ironhorse settings don't carry over.[/*]
+[*]Start the game and press F1.[/*]
+[/list]If another mod already gave you an ASI loader, keep yours and only copy the [b]plugins[/b] folder.
+
+When you update, copy the new files over the old ones. Your settings stay.
+
+To uninstall, delete winmm.dll, plugins/ThatDaysGoneMod.asi and the plugins/ThatDaysGoneMod folder. Keep winmm.dll if another mod uses it.
+
+[size=4][b]Main features[/b][/size]
+The menu has eight pages.
+[list]
+[*]Player: health, damage, stamina, focus, movement and stealth. The Camera tab has the field of view, a free camera, photo mode, the flashlight and Hide HUD.[/*]
+[*]Bike: fuel, nitrous, damage and noise, Summon Bike, and every part, paint, decal and custom accent to fit.[/*]
+[*]Weapons: ammo, damage, recoil, spread, sway, noise and durability.[/*]
+[*]Items: every item in the game with its own icon, to give or take away one at a time or a whole list at once. Refill or empty your supplies, keep them full, and craft for free.[/*]
+[*]Teleport: go to your waypoint or objective, jump in any direction, save and name your own spots, and every place on the map grouped by storyline or kind.[/*]
+[*]World: time of day, the day count, difficulty, ambushes, road traffic and nearby enemies.[/*]
+[*]Progress: level, XP, skills, camp trust and credits, the map, collectibles, and unlocks for guns, recipes, bike parts and paints.[/*]
+[*]Settings: layout, menu size and side, opacity, the open key and the controller options.[/*]
+[/list][b]Controls[/b]
+The menu has two layouts. Keyboard and mouse gets a window you click around in. A controller gets a sheet at the side of the screen. It follows whatever you used last, and Settings can pin one.
+[list]
+[*]Keyboard: F1 opens and closes, and F2 gives the menu the mouse. The arrow keys move and change values. Enter selects and Backspace goes back. Page Up and Page Down switch tabs.[/*]
+[*]Controller: both sticks pressed in open and close. D-pad moves and changes values, A selects, B goes back, LB and RB switch tabs, Y puts a row back to normal and X opens a row's options.[/*]
+[/list]The open key can be changed in Settings. Opening with the sticks can be turned off there too.
+
+Tested with keyboard and mouse, and an Xbox controller with Steam Input turned on for Days Gone. PlayStation controllers and an Xbox controller with Steam Input turned off weren't tested.
+
+Your settings are saved in [b]plugins/ThatDaysGoneMod/settings.toml[/b]. Delete it to go back to defaults.
+
+[size=4][b]Requirements[/b][/size]
+[list]
+[*]Days Gone on Steam. The mod was made for the build with a DaysGone.exe of 81,800,264 bytes. Other builds may work, and the log says what it couldn't find.[/*]
+[*]DirectX 11, the game's default. I haven't tested the game with -d3d12.[/*]
+[*]Ultimate ASI Loader, which is in the zip as winmm.dll.[/*]
+[/list]The mod changes no game files. If a game update breaks something, the rows that need it lock and say why. The rest of the menu keeps working.
+
+[b]Known limits[/b]
+[list]
+[*]HDR isn't handled. The menu is drawn for SDR.[/*]
+[*]Item icons only draw on DirectX 11. Without them an item shows the glyph for its kind.[/*]
+[*]Hide HUD stays as you set it until the game shows the HUD itself, for example after some cutscenes. Toggle it again if that happens.[/*]
+[*]Infinite Ammo is only turned off when you switch the row off. Quitting the game leaves it on your weapons. Turn the row off before you save if you don't want that kept.[/*]
+[/list]If something breaks, send me [b]ThatDaysGoneMod.log[/b] from plugins/ThatDaysGoneMod/logs. ThatDaysGoneMod.prev.log next to it is the log from the session before.
+
+[size=4][b]Shout outs[/b][/size]
+[list]
+[*]ThirteenAG for [url=https://github.com/ThirteenAG/Ultimate-ASI-Loader]Ultimate ASI Loader[/url][/*]
+[*]Dear ImGui, MinHook, toml++, JSON for Modern C++ and FreeType, which the menu is built on[/*]
+[*]The authors of the Manrope and Space Grotesk fonts[/*]
+[/list]
