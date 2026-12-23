@@ -77,7 +77,6 @@ PlayStation controllers and an Xbox controller with Steam Input turned off were 
 
 ## Known limits
 
-- HDR is not handled. The menu is drawn for SDR.
 - Item icons only draw on DirectX 11. Without them an item shows the glyph for its kind.
 - Hide HUD stays as you set it until the game shows the HUD itself, for example after some cutscenes. Toggle it again if that happens.
 - Infinite Ammo is only turned off when you switch the row off. Quitting the game leaves it on your weapons. If the game saves that flag with your weapons, turn the row off before you save.

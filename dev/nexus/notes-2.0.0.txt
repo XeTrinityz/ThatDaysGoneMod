@@ -1,0 +1,12 @@
+## 2.0.0
+
+- The menu is new. Keyboard and mouse gets a window you click around in, and a controller gets a sheet at the side. It follows whatever you used last.
+- The menu opens before a save is loaded. Gameplay rows stay locked until one is.
+- Bike has a new Accents tab with the mechanic's custom accents. Unlock All Paints unlocks them too.
+- Bike Parts, Paint, Items and the Teleport lists can be searched, sorted and shown as a grid or a list.
+- Items Browse is one list with a tab for each kind. Pick a count from 1 to 10, or Max.
+- Suppressors now show as owned and can be removed. Melee weapons show which one is in your hand.
+- Saved teleport spots can be renamed.
+- Rows that change your save for good ask in a window, where they used to want a second press.
+- Settings has the layout, opacity, animations, button prompts and a switch for opening the menu with both sticks.
+- Log Timing is gone.
