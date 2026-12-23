@@ -164,7 +164,7 @@ namespace tdgm::pages
             return metres < 1000.0f ? std::format("{:.0f} m", metres) : std::format("{:.1f} km", metres / 1000.0f);
         }
 
-        // A list of places to go, refreshed from the map about once a second while the menu is open.
+        // A list of places to go, refreshed from the map about once a second while it's on screen.
         Browser* AddPlaces(catalog::Page& page, const char* tabName, const char* id, std::vector<browse::Category> kinds,
             std::function<std::vector<browse::Entry>(const std::vector<Marker>&, Keys&)> build)
         {
@@ -191,7 +191,7 @@ namespace tdgm::pages
 
             ticker::WhileMenuOpen([places, keys, build, last = std::chrono::steady_clock::time_point{}]() mutable {
                 const auto now = std::chrono::steady_clock::now();
-                if (now - last < std::chrono::seconds(1) || !places->Blocked().empty())
+                if (!places->Listed() || now - last < std::chrono::seconds(1) || !places->Blocked().empty())
                     return;
                 last = now;
                 std::vector<browse::Entry> list;

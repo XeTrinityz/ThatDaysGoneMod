@@ -249,14 +249,14 @@ namespace tdgm::pages
             return waiting;
         }
 
-        // Reads the list once a second while the menu is open, and faster while the game still loads icons.
+        // Reads the list once a second while it's on screen, and faster while the game still loads icons.
         void KeepListed(Browser* shelf, Keys* keys, std::function<bool(std::vector<browse::Entry>&)> build)
         {
             ticker::WhileMenuOpen([shelf, keys, build = std::move(build), last = std::chrono::steady_clock::time_point{},
                                       waiting = false]() mutable {
                 const auto now = std::chrono::steady_clock::now();
                 const auto wait = waiting ? std::chrono::milliseconds(200) : std::chrono::milliseconds(1000);
-                if (now - last < wait || !shelf->Blocked().empty())
+                if (!shelf->Listed() || now - last < wait || !shelf->Blocked().empty())
                     return;
                 last = now;
                 std::vector<browse::Entry> list;

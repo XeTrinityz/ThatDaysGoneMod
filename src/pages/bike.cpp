@@ -112,7 +112,7 @@ namespace tdgm::pages
             return "wrench";
         }
 
-        // A list of what the mechanics sell. Read again about once a second while the menu is open, so Fitted and Owned
+        // A list of what the mechanics sell. Read again about once a second while it's on screen, so Fitted and Owned
         // follow the bike.
         void AddShop(catalog::Page& page, const char* tabName, const char* id, const char* help,
             std::vector<browse::Category> kinds, browse::Action action, std::vector<Button*> extras, locks::Missing missing,
@@ -137,7 +137,7 @@ namespace tdgm::pages
 
             ticker::WhileMenuOpen([shop, keys, build = std::move(build), last = std::chrono::steady_clock::time_point{}]() mutable {
                 const auto now = std::chrono::steady_clock::now();
-                if (now - last < std::chrono::seconds(1) || !shop->Blocked().empty())
+                if (!shop->Listed() || now - last < std::chrono::seconds(1) || !shop->Blocked().empty())
                     return;
                 last = now;
                 std::vector<browse::Entry> list;
