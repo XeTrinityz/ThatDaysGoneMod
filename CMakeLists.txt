@@ -18,17 +18,4 @@ if(NOT EXISTS "${XTKIT_DIR}/CMakeLists.txt")
 endif()
 add_subdirectory("${XTKIT_DIR}" xtkit)
 
-file(GLOB_RECURSE MOD_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.h)
-
-add_library(ThatDaysGoneMod MODULE ${MOD_SOURCES})
-set_target_properties(ThatDaysGoneMod PROPERTIES SUFFIX ".asi")
-target_include_directories(ThatDaysGoneMod PRIVATE src)
-target_compile_definitions(ThatDaysGoneMod PRIVATE MOD_VERSION="${PROJECT_VERSION}")
-target_compile_options(ThatDaysGoneMod PRIVATE /W4 /WX /permissive- /utf-8 /MP)
-target_link_libraries(ThatDaysGoneMod PRIVATE xtkit::xtkit)
-
-# The dev preset turns this on. A release build never has the loader.
-option(MOD_HOTLOAD "Build ThatDaysGoneModDev.asi, which reloads the mod in a running game" OFF)
-if(MOD_HOTLOAD)
-    xtkit_hotload(ThatDaysGoneMod)
-endif()
+xtkit_mod(ThatDaysGoneMod)
