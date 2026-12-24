@@ -64,6 +64,8 @@ Everything lives in `Win64\plugins\ThatDaysGoneMod`.
 - `settings.toml` holds your settings. Delete it to go back to defaults.
 - `logs\ThatDaysGoneMod.log` is this run. `logs\ThatDaysGoneMod.prev.log` is the run before.
 
+When the game starts, the mod asks GitHub if there's a newer version and tells you if there is. It never downloads anything. Turn it off with Check for Updates in Settings, on the About tab.
+
 ## Reporting a problem
 
 Send `ThatDaysGoneMod.log` from the run where it went wrong. If the game crashed or you restarted it, send `ThatDaysGoneMod.prev.log` too. The top of the log shows the game build and whether every part of the game the mod needs was found.

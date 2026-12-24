@@ -1,9 +1,3 @@
-## 2.0.2
+## 2.0.3
 
-- Every icon in the menu is redrawn with more detail, and the menu has a cleaner look with both mouse and controller.
-- The menu is faster while it's open.
-- Lists only read the game while they're on screen, so the menu costs less on every other page.
-- The names over a list are its only sort now, in the grid too. The sort box is gone.
-- On a controller, LB and RB stop at a page's last tab and name the next page. One more press goes to it, so pressing fast no longer lands you on another page.
-- On a controller, switching to a list with categories no longer jumps.
-- Fixed letters going missing in the menu after its size or layout changed.
+- The mod tells you when a new version is out. It asks GitHub once when the game starts and never downloads anything. Turn it off with Check for Updates in Settings, on the About tab.
