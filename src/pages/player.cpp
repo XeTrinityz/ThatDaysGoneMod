@@ -17,6 +17,7 @@
 #include "sdk/looks.h"
 #include "xt/features/browser.h"
 #include "xt/features/catalog.h"
+#include "xt/features/game.h"
 #include "xt/input/held.h"
 
 #include <cmath>
@@ -43,7 +44,7 @@ namespace tdgm::pages
         Slider* noclipSpeed = nullptr;
         Slider* moveSpeed = nullptr;
 
-        void AddDeacon(catalog::Page& page, Toggle* model)
+        void AddDeacon(catalog::Page& page)
         {
             auto& tab = AddTab(page, "Deacon");
 
@@ -109,8 +110,6 @@ namespace tdgm::pages
                     Switch("player.deacon.silent_footsteps", "Silent Footsteps", "Your steps make no noise.",
                         game::player::SetSilentFootsteps, game::player::MissingSilentFootsteps),
                 }).Look("eye-off", "purple");
-
-            Add(tab, "Model", {model}).Look("mask", "teal");
         }
 
         // In the order of looks::Kind.
@@ -129,10 +128,20 @@ namespace tdgm::pages
             return key > 0 && key <= std::size(sdk::looks::kLooks) ? &sdk::looks::kLooks[key - 1] : nullptr;
         }
 
-        void AddModel(catalog::Page& page, Toggle* custom)
+        void AddModel(catalog::Page& page)
         {
+            // On while Deacon wears a pick. It has no row, since Wear and Back to Deacon switch it.
+            auto* custom = Make<Toggle>("player.model.custom", "Custom Model", "Wears your pick from the Model tab.");
+            custom->saved = false;
+
             auto* shelf = Make<Browser>("player.model.browse", "Model", "Every character in the game.");
             shelf->categories.assign(std::begin(Models), std::end(Models));
+
+            auto* keep = Make<Choice>("player.model.keep", "Keep After Restart", "Wears it again the next time you play.",
+                std::vector<std::string>{"Off", "On"});
+            keep->preference = true;
+            locks::Gameplay(keep, game::player_model::Missing);
+            shelf->picks.push_back(keep);
 
             // Remembers the picked look between runs.
             auto* back = Act("player.model.picked", "Back to Deacon", "Puts the game's own model back.", [custom] {
@@ -156,8 +165,10 @@ namespace tdgm::pages
 
             custom->tick = [back] { game::player_model::Keep(back->Remembered()); };
             custom->restore = [] { game::player_model::Restore(); };
-            custom->wait = [back] {
-                return back->Remembered().empty() ? std::string("Pick one on the Model tab first.") : std::string();
+            // ALL OFF comes through here too, so the next start doesn't bring the look back.
+            custom->changed = [custom, back] {
+                if (!custom->On())
+                    back->Remember({});
             };
             locks::Gameplay(custom, game::player_model::Missing);
 
@@ -178,6 +189,14 @@ namespace tdgm::pages
                 list.push_back(std::move(entry));
             }
             shelf->Set(std::move(list));
+
+            // Jobs start after the settings are read.
+            xt::game::Post([custom, keep, back] {
+                if (keep->Index() == 0)
+                    back->Remember({});
+                else if (!back->Remembered().empty())
+                    custom->Load(true);
+            });
         }
 
         // Every row here is cosmetic, so it stays usable in Horde Assault.
@@ -253,9 +272,8 @@ namespace tdgm::pages
     void AddPlayer()
     {
         auto& page = AddPage("Player", "user");
-        auto* model = Make<Toggle>("player.model.custom", "Custom Model", "Wears your pick from the Model tab.");
-        AddDeacon(page, model);
-        AddModel(page, model);
+        AddDeacon(page);
+        AddModel(page);
         AddCamera(page);
     }
 }
