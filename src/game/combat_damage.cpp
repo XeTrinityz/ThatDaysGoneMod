@@ -20,7 +20,7 @@ namespace {
 using sdk::ue::UObject;
 using Clock = std::chrono::steady_clock;
 
-// Same reach as One Hit Kill, far enough to cover a scoped shot.
+// Same reach as One-Hit Kills, far enough to cover a scoped shot.
 constexpr float kReachMetres = 300.0f;
 constexpr auto kRescan = std::chrono::milliseconds(500);
 

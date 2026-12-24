@@ -12,7 +12,7 @@ The menu has a page for each part of the game.
 - Bike: Fuel, nitrous, damage and noise, Summon Bike, and every part, paint, decal and custom accent to fit.
 - Weapons: Ammo, damage, auto aim, recoil, spread, sway, noise and durability.
 - Items: Every item in the game with its own icon, to give or take away one at a time or a whole list at once. Refill or empty your supplies, keep them full, and craft for free.
-- Teleport: Go to your waypoint or objective, jump in any direction, save and name your own spots, and every place on the map grouped by storyline or kind.
+- Travel: Go to your waypoint or objective, jump in any direction, save and name your own spots, and every place on the map grouped by storyline or kind.
 - World: Time of day, the day count, difficulty, ambushes, road traffic and nearby enemies. The Markers tab shows enemies, hordes, nests, animals, supplies, weapons, set traps, plants and collectibles through walls.
 - Progress: Level, XP, skills, camp trust and credits, the map, collectibles, and unlocks for guns, recipes, bike parts and paints.
 - Settings: Layout, menu size and side, opacity, the open key and the controller options.

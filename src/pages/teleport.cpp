@@ -168,7 +168,7 @@ namespace tdgm::pages
         Browser* AddPlaces(catalog::Page& page, const char* tabName, const char* id, std::vector<browse::Category> kinds,
             std::function<std::vector<browse::Entry>(const std::vector<Marker>&, Keys&)> build)
         {
-            auto* places = Make<Browser>(id, tabName, "Takes you to a place on the map.");
+            auto* places = Make<Browser>(id, tabName, "Takes you to a place on the map");
             places->categories = std::move(kinds);
             places->columns = {{"Distance", " m", Distance}};
             static std::vector<std::unique_ptr<Keys>> allKeys;
@@ -177,11 +177,11 @@ namespace tdgm::pages
                 [keys](const browse::Entry& entry, int) -> browse::Outcome {
                     const std::string key = keys->Find(entry.key);
                     if (key.empty())
-                        return {"That place is gone.", true};
+                        return {"That place is gone", true};
                     const char* why = game::places::Go(key, BringBike());
                     return why ? browse::Outcome(why, true) : browse::Outcome();
                 },
-                1, "", "Takes you there."};
+                1, "", "Takes you there"};
             catalog::AddBrowser(page, tabName, places);
             // Closest first.
             if (places->sort)
@@ -269,30 +269,30 @@ namespace tdgm::pages
             auto& tab = AddTab(page, "Quick");
 
             // First, so it's easy to set before using the rows below. Nothing to tick, the rows read it.
-            bringBike = Make<Toggle>("teleport.quick.bring_bike", "Bring Bike", "On foot, your bike comes with you.", true);
+            bringBike = Make<Toggle>("teleport.quick.bring_bike", "Bring Bike", "On foot, your bike comes with you", true);
             locks::Gameplay(bringBike, game::teleport::MissingTeleport);
             Add(tab, "Options", {bringBike}).Look("bike", "blue");
 
             Add(tab, "Go To",
                 {
-                    Act("teleport.quick.waypoint", "Go to Waypoint", "The marker you set on the map.",
-                        [] { return game::teleport::GoToWaypoint(BringBike()) ? Done() : Failed("No marker set."); },
+                    Act("teleport.quick.waypoint", "Go to Waypoint", "The marker you set on the map",
+                        [] { return game::teleport::GoToWaypoint(BringBike()) ? Done() : Failed("No marker set"); },
                         MissingWaypoint),
-                    Act("teleport.quick.objective", "Go to Objective", "The objective you're tracking.",
+                    Act("teleport.quick.objective", "Go to Objective", "The objective you're tracking",
                         [] {
-                            return game::teleport::GoToMissionMarker(BringBike()) ? Done() : Failed("No objective marker.");
+                            return game::teleport::GoToMissionMarker(BringBike()) ? Done() : Failed("No objective marker");
                         },
                         MissingMission),
-                    Act("teleport.quick.aim", "Go to Aim Point", "Where the camera looks, up to 1 km.",
-                        [] { return game::teleport::GoToAimPoint(BringBike()) ? Done() : Failed("Nothing in reach."); },
+                    Act("teleport.quick.aim", "Go to Crosshair", "Where the camera looks, up to 1 km",
+                        [] { return game::teleport::GoToAimPoint(BringBike()) ? Done() : Failed("Nothing in reach"); },
                         MissingAim),
                     // Last of the go rows, since it undoes any of them, and any jump too.
-                    Act("teleport.quick.back", "Return to Last Spot", "Again to swap back.",
-                        [] { return game::teleport::GoBack(BringBike()) ? Done() : Failed("Nowhere to go back to."); },
+                    Act("teleport.quick.back", "Go Back", "Again to swap back",
+                        [] { return game::teleport::GoBack(BringBike()) ? Done() : Failed("Nowhere to go back to"); },
                         MissingLanding),
                 }).Look("compass", "emerald");
 
-            auto* distance = Make<Choice>("teleport.quick.jump_distance", "Jump Distance", "How far each jump goes.",
+            auto* distance = Make<Choice>("teleport.quick.jump_distance", "Jump Distance", "How far each jump goes",
                 std::vector<std::string>{"10 m", "25 m", "50 m", "100 m"}, 1);
             distance->saved = false;
             locks::Gameplay(distance, MissingLanding);
@@ -300,26 +300,26 @@ namespace tdgm::pages
             Add(tab, "Jump",
                 {
                     distance,
-                    Act("teleport.quick.jump_forward", "Jump Forward", "Lands you on the ground ahead.",
+                    Act("teleport.quick.jump_forward", "Jump Forward", "Lands you on the ground ahead",
                         [metres] {
                             game::teleport::JumpForward(metres(), BringBike());
                             return Done();
                         },
                         MissingLanding),
-                    Act("teleport.quick.jump_back", "Jump Backward", "Back, still facing the same way.",
+                    Act("teleport.quick.jump_back", "Jump Backward", "Back, still facing the same way",
                         [metres] {
                             game::teleport::JumpBackward(metres(), BringBike());
                             return Done();
                         },
                         MissingLanding),
-                    Act("teleport.quick.jump_up", "Jump Up", "Onto the next roof or ledge above.",
+                    Act("teleport.quick.jump_up", "Jump Up", "Onto the next roof or ledge above",
                         [metres] {
-                            return game::teleport::JumpUp(metres(), BringBike()) ? Done() : Failed("No ground above.");
+                            return game::teleport::JumpUp(metres(), BringBike()) ? Done() : Failed("No ground above");
                         },
                         MissingLanding),
-                    Act("teleport.quick.jump_down", "Jump Down", "To the next ground below.",
+                    Act("teleport.quick.jump_down", "Jump Down", "To the next ground below",
                         [metres] {
-                            return game::teleport::JumpDown(metres(), BringBike()) ? Done() : Failed("No ground below.");
+                            return game::teleport::JumpDown(metres(), BringBike()) ? Done() : Failed("No ground below");
                         },
                         MissingLanding),
                 }).Look("jump", "amber");
@@ -332,7 +332,7 @@ namespace tdgm::pages
             std::vector<std::string> names;
             for (int i = 1; i <= SlotCount; ++i)
                 names.push_back(std::format("Slot {}", i));
-            auto* target = Make<Choice>("teleport.saved.save_to", "Save To", "The slot Save Here writes to.", names);
+            auto* target = Make<Choice>("teleport.saved.save_to", "Slot", "The slot Mark Spot writes to", names);
             target->saved = false;
             locks::Gameplay(target, game::teleport::MissingTeleport);
 
@@ -350,12 +350,12 @@ namespace tdgm::pages
             {
                 const std::string plain = std::format("Slot {}", i);
                 auto self = std::make_shared<Button*>(nullptr);
-                auto* slot = Act(std::format("teleport.saved.slot_{}", i), plain, "Takes you to this saved place.",
+                auto* slot = Act(std::format("teleport.saved.slot_{}", i), plain, "Takes you to this saved place",
                     [self] {
                         const auto place = Read((*self)->Remembered()).place;
                         if (!place)
-                            return Failed("Nothing saved here.");
-                        return game::teleport::Go(*place, BringBike()) ? Done() : Failed("Can't go there now.");
+                            return Failed("Nothing saved here");
+                        return game::teleport::Go(*place, BringBike()) ? Done() : Failed("Can't go there now");
                     },
                     game::teleport::MissingTeleport);
                 *self = slot;
@@ -375,7 +375,7 @@ namespace tdgm::pages
                     relist();
                 };
                 auto* rename = Make<TextField>(std::format("teleport.saved.slot_{}.rename", i), "Rename",
-                    "Empty puts back the slot's number.", [slot] { return Read(slot->Remembered()).name; },
+                    "Empty puts back the slot's number", [slot] { return Read(slot->Remembered()).name; },
                     [slot, plain, relist](std::string text) {
                         Spot spot = Read(slot->Remembered());
                         spot.name = std::move(text);
@@ -385,7 +385,7 @@ namespace tdgm::pages
                     });
                 rename->blank = true;
                 auto* clear = Make<Button>(std::format("teleport.saved.slot_{}.clear", i), "Clear",
-                    "Forgets the place and its name.", [slot, plain, relist] {
+                    "Forgets the place and its name", [slot, plain, relist] {
                         slot->Remember({});
                         slot->SetLabel(plain);
                         relist();
@@ -399,20 +399,20 @@ namespace tdgm::pages
                 rows.push_back(slot);
             }
 
-            auto* save = Act("teleport.saved.save_here", "Save Here", "Saves where you stand to the slot.", [target] {
+            auto* save = Act("teleport.saved.save_here", "Mark Spot", "Saves where you stand to the slot", [target] {
                 const auto place = game::teleport::Here();
                 if (!place)
-                    return Failed("No player yet.");
+                    return Failed("No player yet");
                 Button* slot = slots[static_cast<size_t>(target->Index())];
                 // A named slot keeps its name.
                 Spot spot = Read(slot->Remembered());
                 spot.place = place;
                 slot->Remember(Write(spot));
-                return Done(std::format("Saved to {}.", slot->LabelCopy()));
+                return Done(std::format("Saved to {}", slot->LabelCopy()));
             }, game::teleport::MissingTeleport);
-            Add(tab, "Save", {target, save}).Look("pin", "blue");
+            Add(tab, "This Spot", {target, save}).Look("pin", "blue");
 
-            auto& saved = Add(tab, "Saved Places", {});
+            auto& saved = Add(tab, "Saved Spots", {});
             saved.rows = std::move(rows);
             saved.Look("bookmark", "purple");
         }
@@ -420,7 +420,7 @@ namespace tdgm::pages
 
     void AddTeleport()
     {
-        auto& page = AddPage("Teleport", "map-pin");
+        auto& page = AddPage("Travel", "map-pin");
         AddQuick(page);
         AddStory(page);
         AddMap(page);

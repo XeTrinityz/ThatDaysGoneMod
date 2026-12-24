@@ -172,17 +172,17 @@ const char* Fit(std::string_view key)
     const auto* accents = Accents();
     UObject* storage = accents ? bike_parts_own::Storage() : nullptr;
     if (!storage) {
-        return "Not loaded yet.";
+        return "Not loaded yet";
     }
     const auto accent = std::ranges::find(*accents, key, &Accent::key);
     if (accent == accents->end()) {
-        return "It's gone.";
+        return "It's gone";
     }
     const bool added = bike_paint::Unlock(storage, accent->tag);
     const bool applied = bike_paint::Apply(storage, accent->tag, accent->slot);
     xt::log::Info("bike accent: {} newly unlocked {}, applied {}", key, added, applied);
     if (!applied) {
-        return "The game refused it.";
+        return "The game refused it";
     }
     ClearChallengeSkin();
     return nullptr;

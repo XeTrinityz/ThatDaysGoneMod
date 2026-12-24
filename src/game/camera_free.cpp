@@ -278,14 +278,14 @@ const char* TogglePhotoMode()
 {
     UObject* controller = session::PlayerController();
     if (!controller) {
-        return "No player yet.";
+        return "No player yet";
     }
     if (*ControllerByte(controller, offsets::kPhotoModeOpen) != 0) {
         if (controller != photoOpenedOn) {
-            return "Close it from the game.";
+            return "Close it from the game";
         }
         if (!Call(controller, names::kTogglePhotoMode)) {
-            return "Could not close photo mode.";
+            return "Could not close photo mode";
         }
         photoOpenedOn = nullptr;
         xt::log::Info("photo mode closed");
@@ -301,7 +301,7 @@ const char* TogglePhotoMode()
     const bool opened = available && Call(controller, names::kTogglePhotoMode);
     *allowed = wasAllowed;
     if (!opened) {
-        return "Not available right now.";
+        return "Not available right now";
     }
     photoOpenedOn = controller;
     xt::log::Info("photo mode opened{}", wasAllowed ? "" : " past a mission lock");

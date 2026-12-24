@@ -42,34 +42,34 @@ namespace tdgm::pages
 
         // Each kind with what its refill does.
         constexpr Stock Stocks[] = {
-            {Kind::Ammo, "ammo", "Ammo", game::items::MissingAmmo, "Every ammo type in reserve.",
+            {Kind::Ammo, "ammo", "Ammo", game::items::MissingAmmo, "Every ammo type in reserve",
                 "Sets the reserve of every ammo type Refill Ammo fills to zero. Loaded clips stay."},
-            {Kind::Throwables, "throwables", "Throwables", game::items::MissingThrown, "Throwables the item wheel takes.",
+            {Kind::Throwables, "throwables", "Throwables", game::items::MissingThrown, "Throwables the item wheel takes",
                 "Sets every throwable Refill Throwables fills to zero."},
             {Kind::Distractions, "distractions", "Distractions", game::items::MissingThrown,
-                "Distractions the item wheel takes.", "Sets every distraction Refill Distractions fills to zero."},
-            {Kind::Traps, "traps", "Traps", game::items::MissingThrown, "Traps the item wheel takes.",
+                "Distractions the item wheel takes", "Sets every distraction Refill Distractions fills to zero."},
+            {Kind::Traps, "traps", "Traps", game::items::MissingThrown, "Traps the item wheel takes",
                 "Sets every trap Refill Traps fills to zero."},
-            {Kind::Meds, "meds", "Meds", game::items::MissingMeds, "Healing, stamina and focus items.",
+            {Kind::Meds, "meds", "Meds", game::items::MissingMeds, "Healing, stamina and focus items",
                 "Sets every item Refill Meds fills to zero."},
-            {Kind::Materials, "materials", "Materials", game::items::MissingMaterials, "Everything on the Materials tab.",
+            {Kind::Materials, "materials", "Materials", game::items::MissingMaterials, "Everything on the Materials tab",
                 "Sets every entry of the Materials tab to zero."},
         };
 
         Result Filled(std::optional<int> count)
         {
             if (!count)
-                return Failed("Not loaded yet.");
+                return Failed("Not loaded yet");
             if (*count <= 0)
-                return Failed("Nothing to top up.");
-            return Done(std::format("Topped up {}.", *count));
+                return Failed("Nothing to top up");
+            return Done(std::format("Topped up {}", *count));
         }
 
         Result Emptied(std::optional<int> count)
         {
             if (!count)
-                return Failed("Not loaded yet.");
-            return *count > 0 ? Done(std::format("Emptied {}.", *count)) : Failed("Already empty.");
+                return Failed("Not loaded yet");
+            return *count > 0 ? Done(std::format("Emptied {}", *count)) : Failed("Already empty");
         }
 
         void AddSupplies(catalog::Page& page)
@@ -77,7 +77,7 @@ namespace tdgm::pages
             auto& tab = AddTab(page, "Supplies");
 
             // What every row in the card does. Back to Refill every start, since emptying is the rare one.
-            auto* mode = Make<Choice>("items.supplies.mode", "Mode", "Refill to what you carry, or empty.",
+            auto* mode = Make<Choice>("items.supplies.mode", "Mode", "Refill to what you carry, or empty",
                 std::vector<std::string>{"Refill", "Empty"});
             mode->saved = false;
             const auto emptying = [mode] { return mode->Index() == 1; };
@@ -90,12 +90,12 @@ namespace tdgm::pages
                 rows.push_back(row);
             };
 
-            add(Act("items.supplies.all", "Everything", "Every kind below at once.",
+            add(Act("items.supplies.all", "Everything", "Every kind below at once",
                     [emptying] {
                         return emptying() ? Emptied(game::items_empty::EmptyAll()) : Filled(game::items::RefillAll());
                     },
                     game::items::MissingAny),
-                "Empties every kind below at once.");
+                "Empties every kind below at once");
             for (const Stock& stock : Stocks)
             {
                 auto* row = Act(std::format("items.supplies.{}", stock.id), stock.name, stock.help,
@@ -106,15 +106,15 @@ namespace tdgm::pages
                 Reads(row, [kind = stock.kind] { return game::items_sets::Held(kind); });
                 add(row, stock.emptyAsk);
             }
-            auto* scrap = Act("items.supplies.scrap", "Scrap", "Your scrap.",
+            auto* scrap = Act("items.supplies.scrap", "Scrap", "Your scrap",
                 [emptying] {
                     if (emptying())
                         return Emptied(game::progress::EmptyScrap());
-                    return game::progress::FillScrap() ? Done() : Failed("Not loaded yet.");
+                    return game::progress::FillScrap() ? Done() : Failed("Not loaded yet");
                 },
                 game::progress::MissingScrap);
             Reads(scrap, game::progress::Scrap);
-            add(scrap, "Sets your scrap to zero.");
+            add(scrap, "Sets your scrap to zero");
 
             mode->changed = [mode, questions] {
                 for (const auto& [row, question] : questions)
@@ -124,7 +124,7 @@ namespace tdgm::pages
 
             auto& supplies = Add(tab, "Supplies", {});
             supplies.rows = std::move(rows);
-            supplies.Look("crate", "emerald").Mode(mode);
+            supplies.Look("package", "emerald").Mode(mode);
 
             // Topped up while they run low. Nothing needs putting back when they turn off.
             std::vector<Feature*> keeps;
@@ -133,7 +133,7 @@ namespace tdgm::pages
                 if (stock.kind == Kind::Ammo || stock.kind == Kind::Materials)
                     continue;
                 auto* row = Make<Toggle>(std::format("items.keep.{}", stock.id), std::format("Keep {} Full", stock.name),
-                    "Keeps them at what you can carry.");
+                    "Keeps them at what you can carry");
                 row->tick = [kind = stock.kind] { game::items_keep::Keep(kind); };
                 locks::Gameplay(row, stock.missing);
                 keeps.push_back(row);
@@ -144,7 +144,7 @@ namespace tdgm::pages
 
             Add(tab, "Crafting",
                 {
-                    Switch("items.crafting.free", "Free Crafting", "Crafting and repairs cost nothing.",
+                    Switch("items.crafting.free", "Free Crafting", "Crafting and repairs cost nothing",
                         game::items_craft::SetFreeCrafting, game::items_craft::MissingFreeCrafting),
                 }).Look("hammer", "amber");
         }
@@ -211,7 +211,7 @@ namespace tdgm::pages
         {
             const auto listed = ListedOf(keys, entry);
             if (!listed)
-                return {"It's gone.", true};
+                return {"It's gone", true};
             const char* why = give ? game::items_browse::Give(listed->kind, listed->key, amount)
                                    : game::items_browse::Remove(listed->kind, listed->key, amount);
             return why ? browse::Outcome(why, true) : browse::Outcome();
@@ -223,8 +223,8 @@ namespace tdgm::pages
             for (const auto& entry : shown)
                 changed += Changed(keys, entry, amount, give).failed ? 0 : 1;
             if (changed == 0)
-                return {give ? "Nothing to give." : "Nothing to remove.", true};
-            return std::format("{} {} item{}.", give ? "Gave" : "Removed", changed, changed == 1 ? "" : "s");
+                return {give ? "Nothing to give" : "Nothing to remove", true};
+            return std::format("{} {} item{}", give ? "Gave" : "Removed", changed, changed == 1 ? "" : "s");
         }
 
         // True when an icon is still loading, so the list is worth reading again soon.
@@ -291,28 +291,28 @@ namespace tdgm::pages
         void AddBrowse(catalog::Page& page)
         {
             Keys* keys = nullptr;
-            auto* shelf = MakeShelf("Browse", "items.browse", "Every item you can hold.", keys);
+            auto* shelf = MakeShelf("Browse", "items.browse", "Every item you can hold", keys);
             for (const Shelf& each : Shelves)
                 shelf->categories.push_back(each.look);
             shelf->primary = {"Give",
                 [keys](const browse::Entry& entry, int count) { return Changed(*keys, entry, AmountOf(count), true); }, 10, "",
-                "Guns go to the camp gun locker.", true};
+                "Guns go to the camp gun locker", true};
             shelf->secondary = {"Remove",
                 [keys](const browse::Entry& entry, int count) { return Changed(*keys, entry, AmountOf(count), false); }, 1,
-                "", "Guns leave the camp gun locker."};
+                "", "Guns leave the camp gun locker"};
             shelf->bulk = {
                 {"Give All Shown",
                     [keys](const std::vector<browse::Entry>& shown, int count) {
                         return ChangedAll(*keys, shown, AmountOf(count), true);
                     },
                     "Gives the count of every item the list shows. Guns go to the camp gun locker.",
-                    "The count of every item shown."},
+                    "The count of every item shown"},
                 {"Remove All Shown",
                     [keys](const std::vector<browse::Entry>& shown, int count) {
                         return ChangedAll(*keys, shown, AmountOf(count), false);
                     },
                     "Removes the count of every item the list shows. Guns leave the camp gun locker.",
-                    "The count of every item shown."},
+                    "The count of every item shown"},
             };
             Shelve(page, "Browse", shelf, MissingBrowse);
             KeepListed(shelf, keys, [keys](std::vector<browse::Entry>& list) {
@@ -327,13 +327,13 @@ namespace tdgm::pages
         void AddStory(catalog::Page& page)
         {
             Keys* keys = nullptr;
-            auto* shelf = MakeShelf("Story", "items.story", "Items missions give and take.", keys);
+            auto* shelf = MakeShelf("Story", "items.story", "Items missions give and take", keys);
             // One at a time, and Remove takes every one you hold.
             shelf->primary = {"Give", [keys](const browse::Entry& entry, int) { return Changed(*keys, entry, 1, true); }, 1,
-                "Gives one of this story item. Giving one early can confuse a mission.", "One of it. Can confuse a mission."};
+                "Gives one of this story item. Giving one early can confuse a mission.", "One of it. Can confuse a mission"};
             shelf->secondary = {"Remove", [keys](const browse::Entry& entry, int) { return Changed(*keys, entry, 0, false); },
                 1, "Removes every one of this story item you hold. A mission that needs it can get stuck.",
-                "Every one you hold."};
+                "Every one you hold"};
             Shelve(page, "Story", shelf, MissingStory);
             KeepListed(shelf, keys, [keys](std::vector<browse::Entry>& list) {
                 return AddRows(*keys, list, Browsed::Story, -1, "book");

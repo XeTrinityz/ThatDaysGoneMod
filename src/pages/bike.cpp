@@ -41,56 +41,56 @@ namespace tdgm::pages
 
             Add(tab, "Summon",
                 {
-                    Act("bike.ride.summon", "Summon Bike", "Brings your bike to your side.",
-                        [] { return game::bike::Summon() ? Done() : Failed("Bike can't come here."); },
+                    Act("bike.ride.summon", "Summon Bike", "Brings your bike to your side",
+                        [] { return game::bike::Summon() ? Done() : Failed("Bike can't come here"); },
                         game::bike::MissingSummon),
                 }).Look("beacon", "blue");
 
             // Nitrous is topped up while it runs low. Nothing needs putting back when it turns off.
-            auto* nitrous = Make<Toggle>("bike.ride.infinite_nitrous", "Infinite Nitrous", "Needs a nitrous part first.");
+            auto* nitrous = Make<Toggle>("bike.ride.infinite_nitrous", "Infinite Nitrous", "Needs a nitrous part first");
             nitrous->tick = [] { game::bike::FillNitrous(); };
             locks::Gameplay(nitrous, game::bike::MissingInfiniteNitrous);
 
             auto* fuel = Stat("bike.ride.fuel", "Fuel", game::bike::Fuel, game::bike::MissingRefuel);
             Add(tab, "Fuel and Ammo",
                 {
-                    Switch("bike.ride.infinite_fuel", "Infinite Fuel", "The tank stops draining.",
+                    Switch("bike.ride.infinite_fuel", "Infinite Fuel", "The tank stops draining",
                         game::bike::SetInfiniteFuel, game::bike::MissingInfiniteFuel),
-                    Act("bike.ride.refuel", "Refuel Now", "Fills the tank.",
-                        [] { return game::bike::Refuel() ? Done() : Failed("No bike found."); },
+                    Act("bike.ride.refuel", "Refuel Bike", "Fills the tank",
+                        [] { return game::bike::Refuel() ? Done() : Failed("No bike found"); },
                         game::bike::MissingRefuel),
-                    Act("bike.ride.fill_saddlebags", "Fill Saddlebags", "Every ammo slot in your saddlebags.",
-                        [] { return game::bike_tune::FillSaddlebags() ? Done() : Failed("No saddlebags found."); },
+                    Act("bike.ride.fill_saddlebags", "Fill Saddlebags", "Every ammo slot in your saddlebags",
+                        [] { return game::bike_tune::FillSaddlebags() ? Done() : Failed("No saddlebags found"); },
                         game::bike_tune::MissingFillSaddlebags),
                 }).Look("jerrycan", "amber").Show(fuel, "fuel");
 
-            auto* topSpeed = Scale("bike.ride.top_speed", "Top Speed", "Nitrous adds on top.", 0.5f, 3.0f, 0.1f, 1.0f, "x",
+            auto* topSpeed = Scale("bike.ride.top_speed", "Top Speed", "Nitrous adds on top", 0.5f, 3.0f, 0.1f, 1.0f, "x",
                 game::bike_tune::SetTopSpeedScale, game::bike_tune::MissingTopSpeed);
             topSpeed->text = GameAtOne;
             Add(tab, "Speed",
                 {
                     topSpeed,
                     nitrous,
-                    Act("bike.ride.boost", "Boost Now", "A few seconds of boost, no nitrous.",
-                        [] { return game::bike_tune::Boost() ? Done() : Failed("Not riding."); },
+                    Act("bike.ride.boost", "Boost Now", "A few seconds of boost, no nitrous",
+                        [] { return game::bike_tune::Boost() ? Done() : Failed("Not riding"); },
                         game::bike_tune::MissingBoost),
                 }).Look("gauge", "rose");
 
             auto* health = Stat("bike.ride.health", "Bike Health", game::bike::Health, game::bike::MissingRepair);
             Add(tab, "Damage",
                 {
-                    Switch("bike.ride.no_damage", "No Bike Damage", "Crashes and hits don't hurt it.", NoDamage,
+                    Switch("bike.ride.no_damage", "Unbreakable Bike", "Crashes and hits don't hurt it", NoDamage,
                         game::bike::MissingDamageToggle),
-                    Switch("bike.ride.stay_on", "Stay on the Bike", "Crashes don't throw you off.",
+                    Switch("bike.ride.stay_on", "Stay on the Bike", "Crashes don't throw you off",
                         game::bike::SetStayOnBike, game::bike::MissingStayOnBike),
-                    Act("bike.ride.repair", "Repair Now", "Repairs your bike to full.",
-                        [] { return game::bike::Repair() ? Done() : Failed("No bike found."); },
+                    Act("bike.ride.repair", "Repair Bike", "Repairs your bike to full",
+                        [] { return game::bike::Repair() ? Done() : Failed("No bike found"); },
                         game::bike::MissingRepair),
                 }).Look("wrench", "emerald").Show(health, "heart");
 
             Add(tab, "Stealth",
                 {
-                    Switch("bike.ride.silent", "Silent Bike", "Enemies can't hear your bike.", game::bike_noise::SetSilent,
+                    Switch("bike.ride.silent", "Silent Bike", "Enemies can't hear your bike", game::bike_noise::SetSilent,
                         game::bike_noise::MissingSilent),
                 }).Look("mute", "purple");
         }
@@ -126,7 +126,7 @@ namespace tdgm::pages
             action.run = [keys, fit](const browse::Entry& entry, int) -> browse::Outcome {
                 const std::string key = keys->Find(entry.key);
                 if (key.empty())
-                    return {"It's gone.", true};
+                    return {"It's gone", true};
                 const char* why = fit(key);
                 return why ? browse::Outcome(why, true) : browse::Outcome();
             };
@@ -164,24 +164,24 @@ namespace tdgm::pages
 
         void AddParts(catalog::Page& page)
         {
-            auto* max = Act("bike.parts.max", "Max Bike", "The best part in every stat slot.",
+            auto* max = Act("bike.parts.max", "Max Bike", "The best part in every stat slot",
                 [] {
                     const auto result = game::bike_parts::MaxBike();
                     if (result.failure)
                         return Failed(result.failure);
-                    return Done(result.fitted > 0 ? std::format("Fitted {} parts.", result.fitted) : std::string("Already maxed."));
+                    return Done(result.fitted > 0 ? std::format("Fitted {} parts", result.fitted) : std::string("Already maxed"));
                 },
                 game::bike_parts::MissingParts);
             max->confirm = "Fits the best part the mechanics sell in every slot that changes a stat. Looks and paint stay. "
                            "Saves for good.";
-            auto* reset = Act("bike.parts.reset", "Reset Bike", "Stock parts and standard paint.",
+            auto* reset = Act("bike.parts.reset", "Reset Bike", "Stock parts and standard paint",
                 [] { return Reason(game::bike_parts::ResetBike()); }, game::bike_parts::MissingReset);
             reset->confirm = "Fits the stock parts and the standard paint again. Parts you own stay yours. Saves for good.";
 
-            AddShop(page, "Parts", "bike.parts", "Every part the mechanics sell.",
+            AddShop(page, "Parts", "bike.parts", "Every part the mechanics sell",
                 {{"Stats", "gauge", "rose"}, {"Looks", "sparkles", "purple"}},
                 {"Fit", nullptr, 1, "Owns and fits this part. Free, with no trust needed. Saves for good.",
-                    "Owns it and fits it, for free."},
+                    "Owns it and fits it, for free"},
                 {max, reset}, game::bike_parts::MissingParts, game::bike_parts::Fit, [](Keys& keys) {
                     std::vector<browse::Entry> list;
                     for (const Row& row : game::bike_parts::Rows())
@@ -193,10 +193,10 @@ namespace tdgm::pages
         void AddPaint(catalog::Page& page)
         {
             using game::bike_parts::Paints;
-            AddShop(page, "Paint", "bike.paint", "Every paint and decal they sell.",
+            AddShop(page, "Paint", "bike.paint", "Every paint and decal they sell",
                 {{"Paint", "spray-can", "blue"}, {"Frame Paint", "frame", "teal"}, {"Tank Decals", "decal", "amber"}},
                 {"Apply", nullptr, 1, "Unlocks and applies it. Free, with no trust needed. Saves for good.",
-                    "Unlocks it and applies it, for free."},
+                    "Unlocks it and applies it, for free"},
                 {}, game::bike_parts::MissingPaints, game::bike_parts::Fit, [](Keys& keys) {
                     const auto finishes = game::bike_parts::Finishes();
                     std::vector<Row> rows = game::bike_parts::PaintRows();
@@ -222,9 +222,9 @@ namespace tdgm::pages
 
         void AddAccents(catalog::Page& page)
         {
-            AddShop(page, "Accents", "bike.accents", "The mechanic's custom accents.", {},
+            AddShop(page, "Accents", "bike.accents", "The mechanic's custom accents", {},
                 {"Apply", nullptr, 1, "Unlocks this accent and puts it on your bike. It takes the tank decal's place.",
-                    "Tank art in place of a decal."},
+                    "Tank art in place of a decal"},
                 {}, game::bike_accents::Missing, game::bike_accents::Fit, [](Keys& keys) {
                     std::vector<browse::Entry> list;
                     for (const auto& row : game::bike_accents::Rows())

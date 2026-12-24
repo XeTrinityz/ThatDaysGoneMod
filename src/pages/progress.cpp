@@ -74,75 +74,78 @@ namespace tdgm::pages
 
         void AddDeacon(catalog::Page& page)
         {
-            auto& tab = AddTab(page, "Deacon");
+            auto& tab = AddTab(page, "General");
 
-            auto* save = Act("progress.deacon.save_now", "Save Now", "Saves the way a quick save does.", [] {
+            auto* save = Act("progress.deacon.save_now", "Save Now", "Saves the way a quick save does", [] {
                 const level::Save save = level::SaveNow();
                 if (save.outcome == level::Outcome::Done)
                     return Done("Saved.");
                 if (save.outcome == level::Outcome::NotSafe && !save.reason.empty())
-                    return Failed(std::format("Can't save: {}.", save.reason));
+                    return Failed(std::format("Can't save: {}", save.reason));
                 return Explain(save.outcome);
             }, level::MissingSave);
             Add(tab, "Save", {save}).Look("save", "blue");
 
-            auto* points = Pick(Make<Choice>("progress.deacon.skill_point_amount", "Skill Point Amount",
-                "How many points the row below adds.", std::vector<std::string>{"1", "5", "10", "25"}));
+            auto* points = Pick(Make<Choice>("progress.deacon.skill_point_amount", "Amount",
+                "How many points each press adds", std::vector<std::string>{"1", "5", "10", "25"}));
             locks::Gameplay(points, game::progress::MissingSkillPoints);
-            auto* addPoints = Act("progress.deacon.add_skill_points", "Add Skill Points", "Spend them in the skill menu.",
+            auto* addPoints = Act("progress.deacon.add_skill_points", "Add Skill Points", "Spend them in the skill menu",
                 [points] {
                     return game::progress::AddSkillPoints(PointAmounts[static_cast<size_t>(points->Index())])
                                ? Done()
-                               : Failed("Not loaded yet.");
+                               : Failed("Not loaded yet");
                 },
                 game::progress::MissingSkillPoints);
-            auto* learn = ForGood(Act("progress.deacon.learn_all_skills", "Learn All Skills", "Every skill you can reach.",
+            addPoints->options = {points};
+            auto* learn = ForGood(Act("progress.deacon.learn_all_skills", "Learn All Skills", "Every skill you can reach",
                                       [] {
                                           return Explain(game::progress::LearnAllSkills(), "Learned", "skill",
-                                              "Already learned.");
+                                              "Already learned");
                                       },
                                       game::progress::MissingLearnSkills),
                 "Buys every skill you can reach, free. Your skill points stay. This saves for good.");
             auto* pointsLeft = Stat("progress.deacon.skill_points", "Skill Points", game::progress::SkillPoints,
                 game::progress::MissingSkillPoints);
-            Add(tab, "Skills", {points, addPoints, learn}).Look("skill-tree", "amber").Show(pointsLeft, "star");
+            Add(tab, "Skills", {addPoints, learn}).Look("skill-tree", "amber").Show(pointsLeft, "star");
 
-            auto* xpScale = Scale("progress.deacon.xp_multiplier", "XP Multiplier", "Scales the XP you earn.", 1.0f, 10.0f,
+            auto* xpScale = Scale("progress.deacon.xp_multiplier", "XP Multiplier", "Scales the XP you earn", 1.0f, 10.0f,
                 0.5f, 1.0f, "x", game::progress_xp::SetXpScale, game::progress_xp::MissingXpScale);
             xpScale->text = GameAtOne;
-            auto* xpAmount = Pick(Make<Choice>("progress.deacon.xp_amount", "XP Amount", "How much XP the row below adds.",
+            auto* xpAmount = Pick(Make<Choice>("progress.deacon.xp_amount", "Amount", "How much XP each press adds",
                 std::vector<std::string>{"1,000", "5,000", "25,000", "100,000"}));
             locks::Gameplay(xpAmount, level::MissingXp);
-            auto* addXp = ForGood(Act("progress.deacon.add_xp", "Add XP", "Level ups bring their skill points.",
+            auto* addXp = ForGood(Act("progress.deacon.add_xp", "Add XP", "Level ups bring their skill points",
                                       [xpAmount] {
                                           const level::Change change =
                                               level::AddXp(XpAmounts[static_cast<size_t>(xpAmount->Index())]);
                                           if (change.outcome != level::Outcome::Done)
                                               return Explain(change.outcome);
-                                          return Done(std::format("Added {} XP. Level {}.", change.gained, change.level));
+                                          return Done(std::format("Added {} XP. Level {}", change.gained, change.level));
                                       },
                                       level::MissingXp),
                 "Adds the XP the way the game gives it, so level ups bring their skill points. Difficulty scales it like "
                 "any XP. This saves for good.");
             Reads(addXp, game::completion::Xp);
-            auto* target = Pick(Scale("progress.deacon.level_target", "Target Level", "The level the row below sets.", 1.0f,
+            addXp->options = {xpAmount};
+            auto* target = Pick(Scale("progress.deacon.level_target", "Target Level", "The level it raises you to", 1.0f,
                 100.0f, 1.0f, 1.0f, "", nullptr, level::MissingSetLevel));
-            auto* setLevel = ForGood(Act("progress.deacon.set_level", "Set Level", "Raises you to the target level.",
+            auto* setLevel = ForGood(Act("progress.deacon.set_level", "Set Level", "Raises you to the target level",
                                          [target] {
                                              const level::Change change =
                                                  level::SetLevel(static_cast<int>(std::lround(target->Value())));
                                              if (change.outcome != level::Outcome::Done)
                                                  return Explain(change.outcome);
-                                             return Done(std::format("Level {} now.", change.level));
+                                             return Done(std::format("Level {} now", change.level));
                                          },
                                          level::MissingSetLevel),
                 "Raises your level to the target, with the skill points of every level on the way. It never lowers it. "
                 "Past the max level it stops at the max. This saves for good.");
             Reads(setLevel, level::LevelAndMax);
-            Add(tab, "Level", {xpScale, xpAmount, addXp, target, setLevel}).Look("rank", "purple");
+            setLevel->options = {target};
+            Add(tab, "Level", {xpScale, addXp, setLevel}).Look("rank", "purple");
 
             const auto injector = [](const char* id, const char* label, level::Stat stat, const char* name) {
-                auto* row = ForGood(Act(id, label, "Uses every NERO injector on it.",
+                auto* row = ForGood(Act(id, label, "Uses every NERO injector on it",
                                         [stat] { return Explain(level::MaxInjector(stat).outcome); },
                                         level::MissingInjectors),
                     std::format("Same as using every NERO injector on {}. This saves for good.", name));
@@ -161,36 +164,36 @@ namespace tdgm::pages
         {
             auto& tab = AddTab(page, "Unlocks");
 
-            auto* recipes = ForGood(Act("progress.unlocks.recipes", "Unlock All Recipes", "Every crafting recipe.",
+            auto* recipes = ForGood(Act("progress.unlocks.recipes", "Unlock All Recipes", "Every crafting recipe",
                                         [] {
                                             return Explain(game::progress::UnlockAllRecipes(), "Unlocked", "recipe",
-                                                "Already unlocked.");
+                                                "Already unlocked");
                                         },
                                         game::progress::MissingRecipes),
                 "Unlocks every crafting recipe. This saves for good.");
-            auto* parts = ForGood(Act("progress.unlocks.bike_parts", "Unlock All Bike Parts", "Owns every part, fits none.",
+            auto* parts = ForGood(Act("progress.unlocks.bike_parts", "Unlock All Bike Parts", "Owns every part, fits none",
                                       [] { return progress_report::Unlocked(game::bike_parts::UnlockAllParts()); },
                                       game::bike_parts::MissingParts),
                 "Owns every part the mechanics sell, so you can fit any of them at a mechanic or on the Bike page. "
                 "Nothing is fitted. This saves for good.");
             Reads(parts, game::bike_parts::OwnedParts);
-            auto* paints = ForGood(Act("progress.unlocks.bike_paints", "Unlock All Paints", "Every paint, decal and accent.",
+            auto* paints = ForGood(Act("progress.unlocks.bike_paints", "Unlock All Paints", "Every paint, decal and accent",
                                        [] { return progress_report::Unlocked(game::bike_parts::UnlockAllPaints()); },
                                        game::bike_parts::MissingPaints),
                 "Unlocks every paint and decal the mechanics sell, and every custom accent. Nothing is applied. This saves "
                 "for good.");
             Reads(paints, game::bike_parts::UnlockedPaints);
-            auto* weapons = ForGood(Act("progress.unlocks.weapons", "Unlock All Weapons", "Every gun into the camp locker.",
+            auto* weapons = ForGood(Act("progress.unlocks.weapons", "Unlock All Weapons", "Every gun into the camp locker",
                                         [] {
                                             return Explain(game::weapons_locker::UnlockAll(), "Unlocked", "weapon",
-                                                "Already all unlocked.");
+                                                "Already all unlocked");
                                         },
                                         game::weapons_locker::MissingUnlock),
                 "Puts every gun and bow you can own in the camp gun locker, as if you bought it. No credits or trust "
                 "needed. Test guns in the locker are taken out. This saves for good.");
             Reads(weapons, game::weapons_locker::Owned);
             auto* horde = ForGood(Act("progress.unlocks.horde_assault", "Unlock Horde Assault Items",
-                                      "Every skin, ring and patch.",
+                                      "Every skin, ring and patch",
                                       [] { return Explain(game::progress_clear::GiveHordeAssaultItems().outcome); },
                                       game::progress_clear::MissingHordeAssaultItems),
                 "Gives every Horde Assault skin, bike skin, ring and patch. Rings and patches come fully upgraded. It may "
@@ -199,10 +202,10 @@ namespace tdgm::pages
 
             // Last, since Steam never takes an achievement back.
             auto* achievements = ForGood(Act("progress.unlocks.achievements", "Unlock All Achievements",
-                                             "Every achievement on Steam.",
+                                             "Every achievement on Steam",
                                              [] {
                                                  return Explain(game::trophies::UnlockAll(), "Unlocked", "",
-                                                     "Already unlocked.");
+                                                     "Already unlocked");
                                              },
                                              game::trophies::MissingUnlockAll),
                 "Unlocks every achievement on Steam. Steam keeps them for good.");
@@ -218,19 +221,19 @@ namespace tdgm::pages
             std::vector<std::string> names;
             for (const std::string_view name : game::camps::Labels())
                 names.emplace_back(name);
-            auto* camp = Pick(Make<Choice>("progress.camps.camp", "Camp", "The camp the rows below change.", names));
+            auto* camp = Pick(Make<Choice>("progress.camps.camp", "Camp", "The camp the rows below change", names));
             locks::Gameplay(camp, game::camps::MissingCamps);
             const auto chosen = [camp] { return static_cast<size_t>(camp->Index()); };
 
-            auto* credits = ForGood(Act("progress.camps.add_credits", "Add 1,000 Credits", "At the chosen camp.",
+            auto* credits = ForGood(Act("progress.camps.add_credits", "Add 1,000 Credits", "At the chosen camp",
                                         [chosen] { return Explain(game::camps::AddCredits(chosen(), CampAmount)); },
                                         game::camps::MissingCredits),
                 "Adds 1,000 credits at the chosen camp. This saves for good.");
-            auto* trust = ForGood(Act("progress.camps.add_trust", "Add 1,000 Trust", "At the chosen camp.",
+            auto* trust = ForGood(Act("progress.camps.add_trust", "Add 1,000 Trust", "At the chosen camp",
                                       [chosen] { return Explain(game::camps::AddTrust(chosen(), CampAmount)); },
                                       game::camps::MissingTrust),
                 "Adds 1,000 trust at the chosen camp. This saves for good.");
-            auto* maxTrust = ForGood(Act("progress.camps.max_trust", "Max Trust", "Fills trust at the chosen camp.",
+            auto* maxTrust = ForGood(Act("progress.camps.max_trust", "Max Trust", "Fills trust at the chosen camp",
                                          [chosen] { return Explain(game::camps::MaxTrust(chosen())); },
                                          game::camps::MissingMaxTrust),
                 "Fills trust at the chosen camp. This saves for good.");
@@ -244,7 +247,7 @@ namespace tdgm::pages
                 .Show(campCredits, "coin")
                 .Show(campTrust, "handshake");
 
-            auto* everywhere = ForGood(Act("progress.camps.max_trust_all", "Max Trust at Every Camp", "Fills all five.",
+            auto* everywhere = ForGood(Act("progress.camps.max_trust_all", "Max Trust at Every Camp", "Fills all five",
                                            [] { return Explain(game::camps::MaxTrustEverywhere()); },
                                            game::camps::MissingMaxTrust),
                 "Fills trust at all five camps. This saves for good.");
@@ -256,26 +259,26 @@ namespace tdgm::pages
         {
             auto& tab = AddTab(page, "Map");
 
-            auto* reveal = ForGood(Act("progress.map.reveal", "Reveal Map", "Clears the fog over the map.",
+            auto* reveal = ForGood(Act("progress.map.reveal", "Reveal Map", "Clears the fog over the map",
                                        [] { return Reason(game::map_reveal::Reveal()); }, game::map_reveal::Missing),
                 "Clears the fog over the whole map. Places you finished stay off it. This saves for good.");
-            auto* discover = ForGood(Act("progress.map.discover_all", "Discover All", "Ambush camps and NERO sites.",
+            auto* discover = ForGood(Act("progress.map.discover_all", "Discover All", "Ambush camps and NERO sites",
                                          [] {
                                              return Explain(game::discover::DiscoverAll(), "Discovered", "",
-                                                 "Already discovered.");
+                                                 "Already discovered");
                                          },
                                          game::discover::Missing),
                 "Marks every ambush camp and NERO site found, as if you rode past it. Nothing is cleared. Some icons "
                 "show after you save and load. This saves for good.");
-            Add(tab, "Map", {reveal, discover}).Look("map", "teal");
+            Add(tab, "Map", {reveal, discover}).Look("map", "cyan");
 
             auto* checkpoints = ForGood(Act("progress.map.clear_checkpoints", "Clear All Checkpoints",
-                                            "Every NERO checkpoint done.",
+                                            "Every NERO checkpoint done",
                                             [] {
                                                 const auto change = game::progress_clear::ClearCheckpoints();
                                                 if (change.outcome != game::progress_clear::Outcome::Done)
                                                     return Explain(change.outcome);
-                                                return Done(std::format("Finished {}.", change.count));
+                                                return Done(std::format("Finished {}", change.count));
                                             },
                                             game::progress_clear::MissingCheckpoints),
                 "Marks every NERO checkpoint found, cleared and its injector taken, so the map counts it done. The "
@@ -289,10 +292,10 @@ namespace tdgm::pages
             for (size_t kind = 0; kind < labels.size(); ++kind)
             {
                 const std::string label(labels[kind]);
-                auto* row = ForGood(Act(std::format("progress.map.collect_{}", Slug(label)), label, "Marks every one found.",
+                auto* row = ForGood(Act(std::format("progress.map.collect_{}", Slug(label)), label, "Marks every one found",
                                         [kind] {
                                             return Explain(game::collectibles::CollectAll(kind), "Collected", "",
-                                                "Already collected.");
+                                                "Already collected");
                                         },
                                         game::collectibles::MissingCollect),
                     "Marks every collectible of the kind as found, radio broadcasts included. It gives no XP. This saves "
@@ -310,22 +313,22 @@ namespace tdgm::pages
             auto& tab = AddTab(page, "Stats");
             Add(tab, "Story",
                 {
-                    Count("progress.stats.jobs_done", "Jobs Done", "Every kind of job you finished.",
+                    Count("progress.stats.jobs_done", "Jobs Done", "Every kind of job you finished",
                         game::places_jobs::JobsDone, game::places_jobs::MissingJobs),
-                    Count("progress.stats.world_completion", "World Completion", "How much of the map is done.",
+                    Count("progress.stats.world_completion", "World Completion", "How much of the map is done",
                         game::completion::WorldCompletion, game::completion::MissingCounts),
                 }).Look("book", "blue");
             Add(tab, "World",
                 {
-                    Count("progress.stats.infestations", "Infestations", "Nests you burned.", game::completion::Infestations,
+                    Count("progress.stats.infestations", "Infestations", "Nests you burned", game::completion::Infestations,
                         game::completion::MissingCounts),
-                    Count("progress.stats.ambush_camps", "Ambush Camps", "Ambush camps you took.",
+                    Count("progress.stats.ambush_camps", "Ambush Camps", "Ambush camps you took",
                         game::completion::AmbushCamps, game::completion::MissingCounts),
-                    Count("progress.stats.hordes", "Hordes", "Hordes you wiped out.", game::completion::Hordes,
+                    Count("progress.stats.hordes", "Hordes", "Hordes you wiped out", game::completion::Hordes,
                         game::completion::MissingCounts),
-                    Count("progress.stats.camps_found", "Camps Found", "Camps you found.", game::completion::CampsFound,
+                    Count("progress.stats.camps_found", "Camps Found", "Camps you found", game::completion::CampsFound,
                         game::completion::MissingCounts),
-                    Count("progress.stats.camp_jobs", "Camp Jobs", "Camp jobs you finished.", game::completion::CampJobs,
+                    Count("progress.stats.camp_jobs", "Camp Jobs", "Camp jobs you finished", game::completion::CampJobs,
                         game::completion::MissingCounts),
                 }).Look("chart", "teal");
         }

@@ -105,7 +105,7 @@ const char* MissingUnlock()
                     items_kit::HasFunction(names::kInventoryEquipmentStorage,
                                            names::kRemoveInventoryWeaponFromLocker) &&
                     items_kit::HasFunction(names::kPlayerInventoryComponent, names::kGetItemCount);
-    return ok ? nullptr : "The gun locker is not in this game version.";
+    return ok ? nullptr : "The gun locker is not in this game version";
 }
 
 progress::Change UnlockAll()

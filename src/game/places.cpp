@@ -355,24 +355,24 @@ const char* Go(std::string_view key, bool bringBike)
 {
     const auto it = keys.find(std::string(key));
     if (it == keys.end()) {
-        return "Place not loaded.";
+        return "Place not loaded";
     }
     UObject* location = it->second;
     if (!sdk::engine::IsLive(location) || !sdk::reflect::IsA(location, sdk::reflect::FindClass(names::kMapLocation))) {
         xt::log::Info("places: {} is gone", key);
-        return "Place not loaded.";
+        return "Place not loaded";
     }
     // Asked again, since a marker on a moving actor moves.
     const auto at = Position(location);
     if (!at) {
-        return "Place not loaded.";
+        return "Place not loaded";
     }
     const UObject* component = sdk::call::CallGetter(location, names::kGetMiniMapLocationComponent);
     // A mission's map marker stays where its objective was placed. The current step can be elsewhere, even on the bike.
     if (objective::OwnedByObjective(component)) {
         if (const auto target = objective::Current(*at); target && target->mission) {
             xt::log::Info("places: {} goes to the current objective", key);
-            return teleport::GoToObjective(*target, bringBike) ? nullptr : "No safe spot there.";
+            return teleport::GoToObjective(*target, bringBike) ? nullptr : "No safe ground there";
         }
     }
     const auto here = teleport::Here();
@@ -387,7 +387,7 @@ const char* Go(std::string_view key, bool bringBike)
         xt::log::Info("places: {} {}, landing under the marker", key, why);
         moved = teleport::GoLand({at->x, at->y, at->z, yaw}, bringBike, teleport::kMarkerBand);
     }
-    return moved ? nullptr : "No safe spot there.";
+    return moved ? nullptr : "No safe ground there";
 }
 
 }

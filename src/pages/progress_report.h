@@ -23,18 +23,18 @@ namespace tdgm::pages::progress_report
             if (change.count <= 0)
                 return Done();
             if (noun.empty())
-                return Done(std::format("{} {}.", verb, change.count));
-            return Done(std::format("{} {} {}{}.", verb, change.count, noun, change.count == 1 ? "" : "s"));
+                return Done(std::format("{} {}", verb, change.count));
+            return Done(std::format("{} {} {}{}", verb, change.count, noun, change.count == 1 ? "" : "s"));
         case Outcome::NotLoaded:
-            return Failed("Not loaded yet.");
+            return Failed("Not loaded yet");
         case Outcome::Nothing:
             return Failed(nothing);
         case Outcome::Locked:
-            return Failed("Every skill you can reach is learned. The rest unlock as you play.");
+            return Failed("Every skill you can reach is learned. The rest unlock as you play");
         case Outcome::Failed:
             break;
         }
-        return Failed("The game refused it.");
+        return Failed("The game refused it");
     }
 
     inline Result Explain(game::progress_level::Outcome outcome)
@@ -45,17 +45,17 @@ namespace tdgm::pages::progress_report
         case Outcome::Done:
             return Done();
         case Outcome::NotLoaded:
-            return Failed("Not loaded yet.");
+            return Failed("Not loaded yet");
         case Outcome::AtMax:
-            return Failed("Already at the max.");
+            return Failed("Already at the max");
         case Outcome::NotHigher:
-            return Failed("Pick a level above yours.");
+            return Failed("Pick a level above yours");
         case Outcome::NotSafe:
-            return Failed("Not safe to save here.");
+            return Failed("Not safe to save here");
         case Outcome::Failed:
             break;
         }
-        return Failed("The game refused it.");
+        return Failed("The game refused it");
     }
 
     inline Result Explain(game::progress_clear::Outcome outcome)
@@ -66,15 +66,15 @@ namespace tdgm::pages::progress_report
         case Outcome::Done:
             return Done();
         case Outcome::NotLoaded:
-            return Failed("Not loaded yet.");
+            return Failed("Not loaded yet");
         case Outcome::InHordeAssault:
-            return Failed("Not during Horde Assault.");
+            return Failed("Not during Horde Assault");
         case Outcome::Nothing:
-            return Failed("Already done.");
+            return Failed("Already done");
         case Outcome::Failed:
             break;
         }
-        return Failed("The game refused it.");
+        return Failed("The game refused it");
     }
 
     inline Result Explain(game::camps::Outcome outcome)
@@ -85,21 +85,21 @@ namespace tdgm::pages::progress_report
         case Outcome::Done:
             return Done();
         case Outcome::NotLoaded:
-            return Failed("Not loaded yet.");
+            return Failed("Not loaded yet");
         case Outcome::NoCamp:
-            return Failed("Camp not found.");
+            return Failed("Camp not found");
         case Outcome::AtMax:
-            return Failed("Already at max trust.");
+            return Failed("Already at max trust");
         case Outcome::Failed:
             break;
         }
-        return Failed("The game refused it.");
+        return Failed("The game refused it");
     }
 
     inline Result Unlocked(game::bike_parts::Unlock unlock)
     {
         if (unlock.failure)
             return Failed(unlock.failure);
-        return unlock.added > 0 ? Done(std::format("Unlocked {}.", unlock.added)) : Done("Already all unlocked.");
+        return unlock.added > 0 ? Done(std::format("Unlocked {}", unlock.added)) : Done("Already all unlocked");
     }
 }

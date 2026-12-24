@@ -31,15 +31,15 @@ namespace tdgm::pages::locks
         std::string Reason(const Check& check)
         {
             if (check.absent.load(std::memory_order_relaxed))
-                return "Not in this game version. Check for an update.";
+                return "Not in this game version. Check for an update";
             if (check.cosmetic)
                 return {};
             if (game::session::EngineFailed())
-                return "Engine check failed. Check the log.";
+                return "Engine check failed. Check the log";
             if (!loaded.load(std::memory_order_relaxed))
-                return "Load a save first.";
+                return "Load a save first";
             if (horde.load(std::memory_order_relaxed))
-                return "Locked in Horde Assault.";
+                return "Locked in Horde Assault";
             return {};
         }
 

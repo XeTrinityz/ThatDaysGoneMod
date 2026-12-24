@@ -134,15 +134,15 @@ const char* Missing()
 const char* Reveal()
 {
     if (job) {
-        return "Already revealing.";
+        return "Already revealing";
     }
     UObject* fog = Fog();
     if (!fog) {
-        return "Map not loaded yet.";
+        return "Map not loaded yet";
     }
     const auto grid = GridOf(fog);
     if (!grid) {
-        return "Fog size not found.";
+        return "Fog size not found";
     }
     xt::log::Info("map reveal: {} on a {} by {} grid", sdk::engine::ObjectName(fog), grid->columns, grid->rows);
     job = Job{fog, *grid, 0};

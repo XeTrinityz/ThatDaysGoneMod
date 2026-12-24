@@ -88,7 +88,7 @@ const char* Missing()
 {
     const bool ok = sdk::reflect::FindFunction(sdk::reflect::FindClass(names::kInventoryItem), names::kIconTexture) &&
                     sdk::reflect::FindClass(names::kTexture2D);
-    return ok ? nullptr : "Item icons are not in this game version.";
+    return ok ? nullptr : "Item icons are not in this game version";
 }
 
 Picture Icon(UObject* item)

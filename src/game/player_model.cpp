@@ -577,13 +577,13 @@ const char* PutOn(UObject* mesh, std::string_view path)
     UObject* look = LoadLook(AssetPath(path));
     if (!look) {
         xt::log::Warn("model: could not load {}", path);
-        return "The game couldn't load it.";
+        return "The game couldn't load it";
     }
     Reveal(mesh);
     const bool fits = Fits(SkeletonOf(BodyOf(look)), Live(state.skeleton));
     if (!(fits ? Dress(mesh, look) : DressOver(mesh, look))) {
         xt::log::Warn("model: SetLook didn't take {}", path);
-        return "The game didn't take it.";
+        return "The game didn't take it";
     }
     state.applied = look;
     state.path = path;
@@ -620,10 +620,10 @@ const char* Wear(std::string_view path)
 {
     UObject* mesh = CurrentMesh();
     if (!mesh) {
-        return "No player yet.";
+        return "No player yet";
     }
     if (!Dressed(mesh)) {
-        return "Deacon is still loading.";
+        return "Deacon is still loading";
     }
     state.refused.clear();
     state.again = Clock::now() + kRetry;

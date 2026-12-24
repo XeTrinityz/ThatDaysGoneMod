@@ -33,7 +33,7 @@ Unlock UnlockAllParts()
     const auto* parts = shop::Parts();
     UObject* storage = parts ? own::Storage() : nullptr;
     if (!storage) {
-        return {"Not loaded yet."};
+        return {"Not loaded yet"};
     }
     Unlock result;
     for (const Part& part : *parts) {
@@ -50,7 +50,7 @@ Unlock UnlockAllPaints()
     const auto* parts = shop::Parts();
     UObject* storage = parts ? own::Storage() : nullptr;
     if (!storage) {
-        return {"Not loaded yet."};
+        return {"Not loaded yet"};
     }
     Unlock result;
     for (const Part& part : *parts) {

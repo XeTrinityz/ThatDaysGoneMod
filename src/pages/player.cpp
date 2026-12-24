@@ -46,27 +46,27 @@ namespace tdgm::pages
 
         void AddDeacon(catalog::Page& page)
         {
-            auto& tab = AddTab(page, "Deacon");
+            auto& tab = AddTab(page, "General");
 
-            Add(tab, "Damage",
+            Add(tab, "Survival",
                 {
-                    Switch("player.deacon.god_mode", "Invincibility", "You take no damage.", game::player::SetGodMode,
+                    Switch("player.deacon.god_mode", "Invincibility", "Nothing hurts you", game::player::SetGodMode,
                         game::player::MissingGodMode),
-                    Switch("player.deacon.half_damage", "Half Damage", "Every hit does half.",
+                    Switch("player.deacon.half_damage", "Half Damage", "Every hit does half",
                         game::player::SetHalfDamage, game::player::MissingHalfDamage),
-                    Switch("player.deacon.no_fall_damage", "No Fall Damage", "Falls don't hurt. Kill zones do.",
+                    Switch("player.deacon.no_fall_damage", "No Fall Damage", "Falls don't hurt. Kill zones do",
                         game::player::SetNoFallDamage, game::player::MissingNoFallDamage),
-                    Switch("player.deacon.auto_escape", "Auto Escape Grabs", "Breaks free of every grab.",
+                    Switch("player.deacon.auto_escape", "Auto Escape Grabs", "Breaks free of every grab",
                         game::player_grapple::SetAutoEscape, game::player_grapple::MissingAutoEscape),
                 }).Look("shield", "rose");
 
-            auto* heal = Act("player.deacon.heal", "Heal Now", "Fills your health.",
-                [] { return game::player::Heal() ? Done() : Failed("No player yet."); }, game::player::MissingHeal);
-            auto* hurt = Act("player.deacon.hurt", "Lose a Quarter of Health", "So you can heal again. Never kills.",
-                [] { return game::player::Hurt(0.25f) ? Done() : Failed("Already as low as it goes."); },
+            auto* heal = Act("player.deacon.heal", "Heal", "Fills your health",
+                [] { return game::player::Heal() ? Done() : Failed("No player yet"); }, game::player::MissingHeal);
+            auto* hurt = Act("player.deacon.hurt", "Lose a Quarter of Health", "So you can heal again. Never kills",
+                [] { return game::player::Hurt(0.25f) ? Done() : Failed("Already as low as it goes"); },
                 game::player::MissingHeal);
-            auto* kill = Act("player.deacon.kill", "Kill Deacon", "Reloads the last checkpoint.",
-                [] { return game::player_rescue::KillDeacon() ? Done() : Failed("No player yet."); },
+            auto* kill = Act("player.deacon.kill", "Kill Yourself", "Reloads the last checkpoint",
+                [] { return game::player_rescue::KillDeacon() ? Done() : Failed("No player yet"); },
                 game::player_rescue::MissingKill);
             kill->confirm = "Deacon dies on the spot and the game reloads the last checkpoint. Use it if a grab leaves "
                             "the screen black.";
@@ -75,24 +75,25 @@ namespace tdgm::pages
             Add(tab, "Health", {heal, hurt, kill}).Look("heart", "emerald").Show(health, "heart");
 
             // Stamina and focus are topped up while they run low. Nothing needs putting back when they turn off.
-            auto* stamina = Make<Toggle>("player.deacon.infinite_stamina", "Infinite Stamina", "Sprint and dodge forever.");
+            auto* stamina = Make<Toggle>("player.deacon.infinite_stamina", "Infinite Stamina", "Sprint and dodge forever");
             stamina->tick = [] { game::player::FillStamina(); };
             locks::Gameplay(stamina, game::player::MissingStamina);
-            auto* focus = Make<Toggle>("player.deacon.infinite_focus", "Infinite Focus", "Focus aim never runs out.");
+            auto* focus = Make<Toggle>("player.deacon.infinite_focus", "Infinite Focus", "Focus aim never runs out");
             focus->tick = [] { game::player::FillFocus(); };
             locks::Gameplay(focus, game::player::MissingFocus);
             auto* vision = Scale("player.deacon.vision_range", "Survival Vision Range",
-                "Survival Vision reaches further.", 1.0f, 5.0f, 0.5f, 1.0f, "x",
+                "Survival Vision reaches further", 1.0f, 5.0f, 0.5f, 1.0f, "x",
                 game::player_vision::SetRangeScale, game::player_vision::MissingRange);
             vision->text = GameAtOne;
-            Add(tab, "Survival", {stamina, focus, vision}).Look("binoculars", "amber");
+            Add(tab, "Stamina and Focus", {stamina, focus, vision}).Look("binoculars", "amber");
 
-            noclipSpeed = Scale("player.deacon.noclip_speed", "Noclip Speed", "How fast Noclip flies.", 5.0f, 60.0f,
+            noclipSpeed = Scale("player.deacon.noclip_speed", "Noclip Speed", "How fast Noclip flies", 5.0f, 60.0f,
                 5.0f, 15.0f, " m/s", nullptr, game::player_move::MissingNoclip);
-            noclip = Make<Toggle>("player.deacon.noclip", "Noclip", "Fly where the camera looks.");
+            noclip = Make<Toggle>("player.deacon.noclip", "Noclip", "Fly where the camera looks");
+            noclip->options = {noclipSpeed};
             noclip->restore = [] { game::player_move::SetNoclip(false, 0.0f); };
             locks::Gameplay(noclip, game::player_move::MissingNoclip);
-            moveSpeed = Scale("player.deacon.move_speed", "Move Speed", "Walk, run, sprint and crouch speed.", 0.5f, 5.0f,
+            moveSpeed = Scale("player.deacon.move_speed", "Move Speed", "Walk, run, sprint and crouch speed", 0.5f, 5.0f,
                 0.1f, 1.0f, "x", nullptr, game::player_move::MissingMoveSpeed);
             moveSpeed->restore = [] { game::player_move::SetMoveSpeed(1.0f); };
             moveSpeed->text = GameAtOne;
@@ -100,14 +101,13 @@ namespace tdgm::pages
                 {
                     moveSpeed,
                     noclip,
-                    noclipSpeed,
-                }).Look("footsteps", "blue");
+                }).Look("footsteps", "cyan");
 
             Add(tab, "Stealth",
                 {
-                    Switch("player.deacon.invisible", "Invisible to Enemies", "Nothing sees or hears you.",
+                    Switch("player.deacon.invisible", "Ignored by Enemies", "Nothing sees or hears you",
                         game::threats_stealth::SetInvisible, game::threats_stealth::MissingInvisible),
-                    Switch("player.deacon.silent_footsteps", "Silent Footsteps", "Your steps make no noise.",
+                    Switch("player.deacon.silent_footsteps", "Silent Footsteps", "Your steps make no noise",
                         game::player::SetSilentFootsteps, game::player::MissingSilentFootsteps),
                 }).Look("eye-off", "purple");
         }
@@ -131,22 +131,22 @@ namespace tdgm::pages
         void AddModel(catalog::Page& page)
         {
             // On while Deacon wears a pick. It has no row, since Wear and Back to Deacon switch it.
-            auto* custom = Make<Toggle>("player.model.custom", "Custom Model", "Wears your pick from the Model tab.");
+            auto* custom = Make<Toggle>("player.model.custom", "Custom Model", "Wears your pick from the Model tab");
             custom->saved = false;
 
-            auto* shelf = Make<Browser>("player.model.browse", "Model", "Every character in the game.");
+            auto* shelf = Make<Browser>("player.model.browse", "Model", "Every character in the game");
             shelf->categories.assign(std::begin(Models), std::end(Models));
 
-            auto* keep = Make<Choice>("player.model.keep", "Keep After Restart", "Wears it again the next time you play.",
+            auto* keep = Make<Choice>("player.model.keep", "Keep After Restart", "Wears it again the next time you play",
                 std::vector<std::string>{"Off", "On"});
             keep->preference = true;
             locks::Gameplay(keep, game::player_model::Missing);
             shelf->picks.push_back(keep);
 
             // Remembers the picked look between runs.
-            auto* back = Act("player.model.picked", "Back to Deacon", "Puts the game's own model back.", [custom] {
+            auto* back = Act("player.model.picked", "Back to Deacon", "Puts the game's own model back", [custom] {
                 if (!custom->On())
-                    return Failed("He already is.");
+                    return Failed("He already is");
                 custom->Reset();
                 return Done();
             }, game::player_model::Missing);
@@ -155,13 +155,13 @@ namespace tdgm::pages
             shelf->primary = {"Wear", [custom, back](const browse::Entry& entry, int) -> browse::Outcome {
                 const auto* look = ModelOf(entry.key);
                 if (!look)
-                    return {"It's gone.", true};
+                    return {"It's gone", true};
                 if (const char* why = game::player_model::Wear(look->path))
                     return {why, true};
                 custom->Load(true);
                 back->Remember(std::string(look->path));
                 return {};
-            }, 1, "", "Deacon stays in it until you go back."};
+            }, 1, "", "Deacon stays in it until you go back"};
 
             custom->tick = [back] { game::player_model::Keep(back->Remembered()); };
             custom->restore = [] { game::player_model::Restore(); };
@@ -204,7 +204,7 @@ namespace tdgm::pages
         {
             auto& tab = AddTab(page, "Camera");
 
-            auto* fov = Make<Slider>("player.camera.fov", "Field of View", "Wider or narrower view.", GameFov, 120.0f,
+            auto* fov = Make<Slider>("player.camera.fov", "Field of View", "Wider or narrower view", GameFov, 120.0f,
                 1.0f, GameFov, "°");
             fov->text = [](float value) {
                 return value <= GameFov ? std::string("Game") : std::format("{}°", static_cast<int>(std::lround(value)));
@@ -213,7 +213,7 @@ namespace tdgm::pages
             fov->restore = [] { game::camera::SetFov(0.0f); };
             locks::Cosmetic(fov, game::camera::MissingFov);
 
-            auto* freeCam = Make<Toggle>("player.camera.free_cam", "Free Camera", "Hold RT or E to rise, LT or Q to sink.");
+            auto* freeCam = Make<Toggle>("player.camera.free_cam", "Free Camera", "Hold RT or E to rise, LT or Q to sink");
             freeCam->saved = false;
             freeCam->tick = [] {
                 using input::held::Trigger;
@@ -223,15 +223,15 @@ namespace tdgm::pages
             };
             freeCam->restore = [] { game::camera_free::SetFreeCam(false, 0); };
             locks::Cosmetic(freeCam, game::camera_free::MissingFreeCam);
+            freeCam->options = {Scale("player.camera.free_cam_speed", "Free Camera Speed", "How fast the free camera flies",
+                0.25f, 5.0f, 0.25f, 1.0f, "x", game::camera_free::SetFreeCamSpeed,
+                game::camera_free::MissingFreeCamSpeed, true)};
 
             Add(tab, "View",
                 {
                     fov,
                     freeCam,
-                    Scale("player.camera.free_cam_speed", "Free Camera Speed", "How fast the free camera flies.", 0.25f,
-                        5.0f, 0.25f, 1.0f, "x", game::camera_free::SetFreeCamSpeed,
-                        game::camera_free::MissingFreeCamSpeed, true),
-                    Act("player.camera.photo_mode", "Photo Mode", "Opens it, even where a mission won't.",
+                    Act("player.camera.photo_mode", "Photo Mode", "Opens it, even where a mission won't",
                         [] { return Reason(game::camera_free::TogglePhotoMode()); }, game::camera_free::MissingPhotoMode,
                         true),
                 }).Look("camera", "cyan");
@@ -245,15 +245,15 @@ namespace tdgm::pages
             };
             Add(tab, "Flashlight",
                 {
-                    beam("player.camera.flashlight_brightness", "Brightness", "How bright your flashlight is.", 0.25f, 5.0f,
+                    beam("player.camera.flashlight_brightness", "Brightness", "How bright your flashlight is", 0.25f, 5.0f,
                         Beam::Brightness),
-                    beam("player.camera.flashlight_width", "Beam Width", "How wide the beam is.", 0.5f, 3.0f, Beam::Width),
-                    beam("player.camera.flashlight_reach", "Reach", "How far the beam reaches.", 0.5f, 1.5f, Beam::Reach),
+                    beam("player.camera.flashlight_width", "Beam Width", "How wide the beam is", 0.5f, 3.0f, Beam::Width),
+                    beam("player.camera.flashlight_reach", "Reach", "How far the beam reaches", 0.5f, 1.5f, Beam::Reach),
                 }).Look("flashlight", "amber");
 
             Add(tab, "HUD",
                 {
-                    Switch("player.camera.hide_hud", "Hide HUD", "Hides the HUD. Menus still show.", game::hud::SetHidden,
+                    Switch("player.camera.hide_hud", "Hide HUD", "Hides the HUD. Menus still show", game::hud::SetHidden,
                         game::hud::MissingHideHud, true),
                 }).Look("monitor", "teal");
         }

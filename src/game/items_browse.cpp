@@ -146,41 +146,41 @@ const char* Change(UObject* inventory, const Item& item, std::int32_t amount, bo
 {
     if (item.gun) {
         const bool ok = give ? weapons_locker::Add(item.item) : weapons_locker::Remove(item.item);
-        return ok ? nullptr : "The game refused it.";
+        return ok ? nullptr : "The game refused it";
     }
     if (item.ammo) {
         const auto count = AmmoCall(inventory, names::kGetAmmoCount, *item.ammo);
         const auto max = AmmoCall(inventory, names::kGetAmmoMaxCount, *item.ammo);
         if (!count || !max) {
-            return "The game refused it.";
+            return "The game refused it";
         }
         const std::int32_t step = amount > 0 ? amount : *max;
         const std::int32_t target = give ? std::min(*count + step, *max) : std::max(*count - step, 0);
         if (target == *count) {
-            return give ? "Already full." : "You have none.";
+            return give ? "Already full" : "You have none";
         }
         if (give && item.thrown && *count <= 0) {
-            return AddItem(inventory, item.item, target) ? nullptr : "The game refused it.";
+            return AddItem(inventory, item.item, target) ? nullptr : "The game refused it";
         }
-        return SetAmmo(inventory, *item.ammo, target) ? nullptr : "The game refused it.";
+        return SetAmmo(inventory, *item.ammo, target) ? nullptr : "The game refused it";
     }
     if (give && item.melee && ItemCount(inventory, item.item).value_or(0) <= 0 && !DropMelee(inventory)) {
-        return "The game refused it.";
+        return "The game refused it";
     }
     if (give) {
         const std::int32_t room = Room(inventory, item.item).value_or(0);
         if (room <= 0) {
-            return item.single ? "You already have one." : "Already full.";
+            return item.single ? "You already have one" : "Already full";
         }
         return AddItem(inventory, item.item, amount > 0 ? std::min(amount, room) : room) ? nullptr
-                                                                                          : "The game refused it.";
+                                                                                          : "The game refused it";
     }
     const std::int32_t held = ItemCount(inventory, item.item).value_or(0);
     if (held <= 0) {
-        return "You have none.";
+        return "You have none";
     }
     return RemoveItem(inventory, item.item, amount > 0 ? std::min(amount, held) : held) ? nullptr
-                                                                                         : "The game refused it.";
+                                                                                         : "The game refused it";
 }
 
 const char* ChangeOne(Kind kind, std::string_view key, std::int32_t amount, bool give)
@@ -188,7 +188,7 @@ const char* ChangeOne(Kind kind, std::string_view key, std::int32_t amount, bool
     UObject* inventory = Inventory();
     const Item* item = inventory ? Find(kind, inventory, key) : nullptr;
     if (!item) {
-        return "Not loaded yet.";
+        return "Not loaded yet";
     }
     const char* failure = Change(inventory, *item, amount, give);
     if (!failure) {
@@ -206,7 +206,7 @@ const char* Missing(Kind kind)
                       HasFunction(names::kPlayerInventoryComponent, names::kAddItem) &&
                       HasFunction(names::kPlayerInventoryComponent, names::kRemoveItem) && !text::Missing();
     if (!base) {
-        return "Items are not in this game version.";
+        return "Items are not in this game version";
     }
     switch (kind) {
     case Kind::Weapons: return weapons_locker::MissingUnlock();
@@ -218,7 +218,7 @@ const char* Missing(Kind kind)
     case Kind::Story:
         return HasFunction(names::kPlayerInventoryComponent, names::kIsMissionItem)
                    ? nullptr
-                   : "Story items are not in this game version.";
+                   : "Story items are not in this game version";
     }
     return nullptr;
 }

@@ -53,7 +53,7 @@ bool SetNoSway(bool on)
     std::erase_if(stilled, [](const Stilled& entry) { return !sdk::engine::IsLive(entry.gun); });
 
     if (!on) {
-        // Writing the values back is enough. A rebuild would also clear Infinite Clip on the gun for a frame.
+        // Writing the values back is enough. A rebuild would also clear No Reload on the gun for a frame.
         std::size_t guns = 0;
         for (const Stilled& entry : stilled) {
             bool touched = false;

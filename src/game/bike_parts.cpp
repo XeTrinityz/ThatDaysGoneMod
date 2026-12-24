@@ -106,7 +106,7 @@ const char* FitPart(UObject* storage, const Part& part)
 {
     UObject* bike = session::Bike();
     if (!bike) {
-        return "No bike found.";
+        return "No bike found";
     }
     if (own::Fitted(storage).contains(part.item)) {
         return nullptr;
@@ -114,7 +114,7 @@ const char* FitPart(UObject* storage, const Part& part)
     const bool added = own::Add(storage, part.item);
     const bool fitted = own::Equip(storage, part.item, bike);
     xt::log::Info("bike part: {} newly owned {}, fitted {}", part.key, added, fitted);
-    return fitted ? nullptr : "The game refused it.";
+    return fitted ? nullptr : "The game refused it";
 }
 
 const char* FitPaint(UObject* storage, const Part& part)
@@ -122,11 +122,11 @@ const char* FitPaint(UObject* storage, const Part& part)
     const bool added = paint::Unlock(storage, part.tag);
     if (part.skin == Skin::Other) {
         xt::log::Info("bike paint: {} newly unlocked {}, no paint slot", part.key, added);
-        return added ? "Unlocked. It has no paint slot." : "Owned. It has no paint slot.";
+        return added ? "Unlocked. It has no paint slot" : "Owned. It has no paint slot";
     }
     const bool applied = paint::Apply(storage, part.tag, part.skin);
     xt::log::Info("bike paint: {} newly unlocked {}, applied {}", part.key, added, applied);
-    return applied ? nullptr : "The game refused it.";
+    return applied ? nullptr : "The game refused it";
 }
 
 }
@@ -168,11 +168,11 @@ const char* Fit(std::string_view key)
     const auto* parts = shop::Parts();
     UObject* storage = parts ? own::Storage() : nullptr;
     if (!storage) {
-        return "Not loaded yet.";
+        return "Not loaded yet";
     }
     const auto part = std::ranges::find(*parts, key, &Part::key);
     if (part == parts->end()) {
-        return "Part is gone.";
+        return "Part is gone";
     }
     return part->skin == Skin::None ? FitPart(storage, *part) : FitPaint(storage, *part);
 }
@@ -184,7 +184,7 @@ Upgrade MaxBike()
     UObject* bike = session::Bike();
     if (!storage || !bike) {
         xt::log::Info("max bike: no {}", !parts ? "mechanic parts" : storage ? "bike" : "part storage");
-        return {parts ? "No bike found." : "No mechanic parts found."};
+        return {parts ? "No bike found" : "No mechanic parts found"};
     }
     std::map<std::int32_t, const Part*> best;
     for (const Part& part : *parts) {
@@ -224,11 +224,11 @@ const char* ResetBike()
     UObject* storage = own::Storage();
     UObject* bike = session::Bike();
     if (!storage || !bike) {
-        return "No bike found.";
+        return "No bike found";
     }
     const bool done = own::EquipDefaults(storage, bike);
     xt::log::Info("reset bike: {}", done ? "done" : "failed");
-    return done ? nullptr : "The game refused it.";
+    return done ? nullptr : "The game refused it";
 }
 
 }
