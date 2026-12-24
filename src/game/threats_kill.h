@@ -18,4 +18,10 @@ std::optional<int> KillNearby(float metres);
 // pawns can still be on it. Empty before the world is loaded.
 std::vector<sdk::ue::UObject*> NearbyEnemies(float metres);
 
+// Null when CrowdPositions can work in this game build. Otherwise the reason, for the menu.
+const char* MissingCrowd();
+
+// Game thread. Where every living horde and crowd member stands. Empty before the crowd exists.
+std::vector<sdk::ue::FVector> CrowdPositions();
+
 }

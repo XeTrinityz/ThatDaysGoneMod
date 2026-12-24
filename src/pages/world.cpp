@@ -1,6 +1,7 @@
 #include "pages/pages.h"
 
 #include "game/combat.h"
+#include "game/markers.h"
 #include "game/threats.h"
 #include "game/threats_kill.h"
 #include "game/world.h"
@@ -8,6 +9,7 @@
 #include "game/world_rules.h"
 #include "pages/rows.h"
 #include "xt/features/catalog.h"
+#include "xt/ui/markers.h"
 
 #include <chrono>
 #include <cmath>
@@ -201,6 +203,55 @@ namespace tdgm::pages
                     kill,
                 }).Look("horde", "rose");
         }
+
+        void AddMarkers(catalog::Page& page)
+        {
+            namespace markers = game::markers;
+            auto& tab = AddTab(page, "Markers");
+            const auto kind = [](const std::string& key, const char* label, const char* help, float range, float most,
+                                  locks::Missing missing, bool health = false) {
+                const std::string id = "world.markers." + key;
+                markers::Rows rows;
+                rows.shown = Make<Toggle>(id, label, help);
+                locks::Gameplay(rows.shown, missing);
+                rows.range = Make<Slider>(id + "_range", "Range", "How far away they show.", 10.0f, most, 10.0f, range,
+                    " m");
+                rows.style = xt::markers::ShowRow(id + "_style");
+                rows.shown->options = {rows.range, rows.style};
+                if (health)
+                {
+                    rows.health = Make<Toggle>(id + "_health", "Health", "What each one has left.", true);
+                    rows.shown->options.push_back(rows.health);
+                }
+                return rows;
+            };
+            const auto freakers = kind("freakers", "Freakers", "Every freaker outside a horde.", 150.0f, 500.0f,
+                markers::MissingPawns, true);
+            const auto hordes = kind("hordes", "Hordes", "One marker each, with the head count.", 500.0f, 2000.0f,
+                markers::MissingHordes);
+            const auto nests = kind("nests", "Nests", "Freaker nests you haven't burned.", 200.0f, 500.0f,
+                markers::MissingNests);
+            const auto people = kind("people", "Hostile People", "Marauders, Rippers and the like.", 150.0f, 500.0f,
+                markers::MissingPawns, true);
+            const auto animals = kind("animals", "Animals", "Wolves, bears, cougars, deer and crows.", 150.0f, 500.0f,
+                markers::MissingPawns, true);
+            const auto supplies = kind("supplies", "Supplies", "Crafting parts, ammo, meds and more.", 50.0f, 500.0f,
+                markers::MissingPickups);
+            const auto weapons = kind("weapons", "Weapons", "Guns and melee weapons on the ground.", 50.0f, 500.0f,
+                markers::MissingPickups);
+            const auto traps = kind("traps", "Set Traps", "Armed traps, yours and everyone's.",
+                50.0f, 500.0f, markers::MissingPickups);
+            const auto plants = kind("plants", "Plants", "Herbs and mushrooms to pick.", 50.0f, 500.0f,
+                markers::MissingPickups);
+            const auto collectibles = kind("collectibles", "Collectibles", "Recorders and other keepsakes.", 200.0f,
+                500.0f, markers::MissingPickups);
+            Add(tab, "Threats", {freakers.shown, hordes.shown, nests.shown, people.shown, animals.shown, traps.shown})
+                .Look("skull", "rose");
+            Add(tab, "Things to Find", {supplies.shown, weapons.shown, plants.shown, collectibles.shown})
+                .Look("package", "emerald");
+            xt::markers::AddRows(tab, "world.markers.look");
+            markers::Use({freakers, hordes, nests, people, animals, supplies, weapons, traps, plants, collectibles});
+        }
     }
 
     void AddWorld()
@@ -211,5 +262,6 @@ namespace tdgm::pages
         AddGame(tab);
         AddRoads(tab);
         AddEnemies(tab);
+        AddMarkers(page);
     }
 }

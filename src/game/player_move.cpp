@@ -203,12 +203,6 @@ bool StartFlight(UObject* pawn)
     return true;
 }
 
-bool Paused(UObject* context)
-{
-    const auto paused = CallStatics(names::kIsGamePaused, context);
-    return !paused || paused->GetBool(names::kReturnValue).value_or(true);
-}
-
 std::optional<float> GroundSpeed(UObject* movement)
 {
     const std::array pathX{names::kVelocity, names::kVectorX};
@@ -263,6 +257,12 @@ void Push(UObject* pawn, UObject* movement, float scale)
     PlaceAt(pawn, FVector{x, y, ground->z + (here->z - floor->z) + kLift}, true);
 }
 
+}
+
+bool Paused(UObject* context)
+{
+    const auto paused = CallStatics(names::kIsGamePaused, context);
+    return !paused || paused->GetBool(names::kReturnValue).value_or(true);
 }
 
 const char* MissingMoveSpeed()

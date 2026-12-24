@@ -23,7 +23,7 @@ inline constexpr std::string_view kClasses[] = {
     names::kGameplayStatics, names::kBendPlayerController, names::kBendGameMode,
     names::kBendVehicleFuelComponent, names::kBendVehicleDamage, names::kBendPawn,
     names::kBendWorldManager, names::kBendWeapon, names::kBendWeaponPart, names::kBendSkillManager,
-    names::kPlayerInventoryComponent, names::kBendCamManager, names::kBendHUD, names::kBendAbilitySystemComponent,
+    names::kPlayerInventoryComponent, names::kBendCamManager, names::kBendCamFollow, names::kBendHUD, names::kBendAbilitySystemComponent,
     names::kBendAttributeSet, names::kBendPlayerPawn, names::kMap3D,
     names::kKismetSystemLibrary, names::kPawn, names::kMovementComponent, names::kPrimitiveComponent,
     names::kFactionManager, names::kBendEncampmentData, names::kBendRideVehicleComponent,
@@ -42,9 +42,24 @@ inline constexpr std::string_view kClasses[] = {
     names::kBendAttackManager,
     names::kBendGrappleButtonPressEvent,
     names::kBendAudioManager,
+    names::kLevel, names::kController, names::kBendInventoryPickup, names::kBendNest,
+    names::kCharacter, names::kSkinnedMeshComponent,
+    names::kSkeletalMeshComponent, names::kSkeletalMesh, names::kSkeleton, names::kBendSkeletalMeshLookBase,
 };
 
 inline constexpr Member kFunctions[] = {
+    {names::kBendInventoryPickup, names::kGetInventoryItem},
+    {names::kPlayerController, names::kProjectWorldLocationToScreen},
+    {names::kBendPawn, names::kGetFactionType},
+    {names::kBendPawn, names::kIsAimingGun},
+    {names::kBendCamManager, names::kGetActiveCam},
+    {names::kBendCamFollow, names::kLookAt},
+    {names::kBendCamFollow, names::kInstantUpdate},
+    {names::kSceneComponent, names::kGetSocketLocation},
+    {names::kSkeletalMeshComponent, names::kSetLook},
+    {names::kSkinnedMeshComponent, names::kSetPhysicsAsset},
+    {names::kSceneComponent, names::kSetVisibility},
+    {names::kSceneComponent, names::kSetRelativeScale},
     {names::kBendWeapon, names::kIsThrown},
     {names::kPlayerInventoryComponent, names::kBikePartStorage},
     {names::kInventoryBikePartStorage, names::kAddPartFromInventoryItem},
@@ -242,6 +257,22 @@ inline constexpr Member kFunctions[] = {
 
 // Properties a feature reads or writes directly.
 inline constexpr Member kProperties[] = {
+    {names::kController, names::kPawn},
+    {names::kActor, names::kHidden},
+    {names::kBendInventoryPickup, names::kDidPickup},
+    {names::kBendInventoryPickup, names::kIsAPlant},
+    {names::kBendNest, names::kNestDestroyed},
+    {names::kBendNest, names::kNestCompleted},
+    {names::kBendNest, names::kBurningInitiated},
+    {names::kCharacter, names::kMesh},
+    {names::kSkinnedMeshComponent, names::kSkeletalMesh},
+    {names::kSkinnedMeshComponent, names::kMeshComponentUpdateFlag},
+    {names::kSceneComponent, names::kVisible},
+    {names::kSceneComponent, names::kRelativeScale},
+    {names::kSkeletalMeshComponent, names::kLook},
+    {names::kSkeletalMesh, names::kSkeleton},
+    {names::kSkeletalMesh, names::kPhysicsAsset},
+    {names::kSkeleton, names::kRuntimeCompatibleSkeletons},
     {names::kVehiclePawn, names::kMakeNoiseThreshold},
     {names::kInventoryItem, names::kBaseValue},
     {names::kInventoryBikePartStorage, names::kEquipSlots},
@@ -505,7 +536,13 @@ inline constexpr std::span<const std::string_view> kXpMultipliers[] = {kXpEasy, 
 inline constexpr std::string_view kRegionEncampments[] = {names::kRegions, names::kEncampments};
 inline constexpr std::string_view kStockPaints[] = {names::kBikeParts, names::kTheme};
 
+// What the last frame was drawn from.
+inline constexpr std::string_view kViewLocation[] = {names::kCameraCache, names::kPOV, names::kLocation};
+inline constexpr std::string_view kViewRotation[] = {names::kCameraCache, names::kPOV, names::kRotation};
+
 inline constexpr Path kPaths[] = {
+    {names::kPlayerCameraManager, kViewLocation, names::kStructProperty},
+    {names::kPlayerCameraManager, kViewRotation, names::kStructProperty},
     {names::kBendRegionsData, kRegionEncampments, names::kArrayProperty},
     {names::kMerchantInventory, kStockPaints, names::kArrayProperty},
     {names::kBendDifficultyData, kXpEasy, names::kFloatProperty},
@@ -620,7 +657,16 @@ inline constexpr std::string_view kMapKindEntries[] = {
     names::kMapAmbushCamp, names::kMapBunker,   names::kMapHistoricalMarker, names::kMapFuelSupply,
     names::kMapJob,        names::kMapJobObjective, names::kMapJobGiver, names::kMapObjectiveRegion};
 
+inline constexpr std::string_view kAIFactionEntries[] = {
+    names::kAISwarmer,   names::kAINewt,      names::kAILootNewt,  names::kAIRagerBear,  names::kAIFreakCougar,
+    names::kAIFreakWolf, names::kAIFreakCrow, names::kAIFreakDeer, names::kAIHorde,      names::kAIScreamer,
+    names::kAIBreaker,   names::kAIReacher,   names::kAIBleacher,  names::kAIBurster,    names::kAISpitter,
+    names::kAIPreBerserk, names::kAIBerserk,  names::kAICannibal,  names::kAIMarauder,   names::kAIMilitia,
+    names::kAIRipper,    names::kAIWolf,      names::kAIBear,      names::kAICrow,       names::kAICougar,
+    names::kAIDeer};
+
 inline constexpr EnumCheck kEnums[] = {
+    {names::kBendPawn, names::kGetFactionType, names::kReturnValue, kAIFactionEntries},
     {names::kCharacterMovementComponent, names::kSetMovementMode, names::kNewMovementMode, kMovementModeEntries},
     {names::kMiniMapLocationComponent, names::kSetLocationType, names::kType, kMapKindEntries},
     {names::kBendSkillManager, names::kSkillStatus, names::kReturnValue, kSkillStatusEntries},

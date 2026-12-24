@@ -1,5 +1,6 @@
 #include "pages/pages.h"
 
+#include "game/auto_aim.h"
 #include "game/combat.h"
 #include "game/combat_damage.h"
 #include "game/weapons.h"
@@ -41,12 +42,31 @@ namespace tdgm::pages
                     game::combat_damage::SetDamageScale, game::combat_damage::MissingDamageScale),
             }).Look("swords", "rose");
 
+        auto* spread = Switch("weapons.no_spread", "No Spread", "Shots go dead centre.",
+            game::weapons_handling::SetNoSpread, game::weapons_handling::MissingNoSpread);
+        auto* aim = Make<Toggle>("weapons.auto_aim", "Auto Aim", "Aiming on foot locks onto the head.");
+        auto* reach = Make<Slider>("weapons.auto_aim_reach", "Reach", "How far off the crosshair it grabs.", 5.0f, 90.0f,
+            5.0f, 30.0f, " deg");
+        aim->options = {reach};
+        // A locked shot has to land, so it takes the spread away too, unless No Spread already has.
+        aim->tick = [spread, reach] {
+            game::auto_aim::Update(reach->Value());
+            if (!spread->On())
+                game::weapons_handling::SetNoSpread(true);
+        };
+        aim->restore = [spread] {
+            game::auto_aim::Stop();
+            if (!spread->On())
+                game::weapons_handling::SetNoSpread(false);
+        };
+        locks::Gameplay(aim, game::auto_aim::Missing);
+
         Add(tab, "Handling",
             {
+                aim,
                 Switch("weapons.no_recoil", "No Recoil", "Guns don't kick when you fire.",
                     game::weapons_handling::SetNoRecoil, game::weapons_handling::MissingNoRecoil),
-                Switch("weapons.no_spread", "No Spread", "Shots go dead centre.", game::weapons_handling::SetNoSpread,
-                    game::weapons_handling::MissingNoSpread),
+                spread,
                 Switch("weapons.no_sway", "No Sway", "Sights hold still while you aim.",
                     game::weapons_sway::SetNoSway, game::weapons_sway::MissingNoSway),
                 Switch("weapons.bike_lock_on", "Perfect Lock-On", "Locked shots from the bike always hit.",

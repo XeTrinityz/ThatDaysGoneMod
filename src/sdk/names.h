@@ -109,6 +109,18 @@ constexpr std::string_view kGetBendPlayerPawn = "GetBendPlayerPawn";
 constexpr std::string_view kSetStaminaToMax = "SetStaminaToMax";
 constexpr std::string_view kSetFocusToMax = "SetFocusToMax";
 constexpr std::string_view kIsAiming = "IsAiming";
+// On the pawn. False with a throwable in hand.
+constexpr std::string_view kIsAimingGun = "IsAimingGun";
+constexpr std::string_view kBendCamFollow = "BendCamFollow";
+constexpr std::string_view kGetActiveCam = "GetActiveCam";
+constexpr std::string_view kLookAt = "LookAt";
+constexpr std::string_view kLookAtPoint = "lookAtPoint";
+constexpr std::string_view kLookAtTime = "Time";
+constexpr std::string_view kInterruptable = "interruptable";
+constexpr std::string_view kInstantUpdate = "InstantUpdate";
+constexpr std::string_view kGetSocketLocation = "GetSocketLocation";
+constexpr std::string_view kInSocketName = "InSocketName";
+constexpr std::string_view kHead = "Head";
 constexpr std::string_view kGetAttributePercentage = "GetAttributePercentage";
 constexpr std::string_view kSetTakeHalfDamage = "SetTakeHalfDamage";
 constexpr std::string_view kGetWorldManager = "GetWorldManager";
@@ -848,5 +860,85 @@ constexpr std::string_view kIntensity = "Intensity";
 constexpr std::string_view kOuterConeAngle = "OuterConeAngle";
 constexpr std::string_view kInnerConeAngle = "InnerConeAngle";
 constexpr std::string_view kAttenuationRadius = "AttenuationRadius";
+
+// Markers. A pickup is loot or a plant in the world. Its item says what it is.
+constexpr std::string_view kLevel = "Level";
+constexpr std::string_view kBendInventoryPickup = "BendInventoryPickup";
+constexpr std::string_view kDidPickup = "DidPickup";
+constexpr std::string_view kIsAPlant = "IsAPlant";
+// The blueprint classes of traps that have been set, and whether one is the player's. Only loaded where there's one, so
+// the selftest can't look for them.
+constexpr std::string_view kSetTraps[] = {"BP_BendInventoryPickup_Trap_C", "BP_BendInventoryPickup_Mine_C",
+                                          "BP_BendInventoryPickup_IED_C"};
+constexpr std::string_view kFriendlyTrap = "FriendlyTrap";
+constexpr std::string_view kBendNest = "BendNest";
+constexpr std::string_view kNestDestroyed = "m_Destroyed";
+constexpr std::string_view kNestCompleted = "NestCompleted";
+constexpr std::string_view kBurningInitiated = "BurningInitiated";
+constexpr std::string_view kHidden = "bHidden";
+constexpr std::string_view kCameraCache = "CameraCache";
+constexpr std::string_view kPOV = "POV";
+constexpr std::string_view kPlayerController = "PlayerController";
+constexpr std::string_view kProjectWorldLocationToScreen = "ProjectWorldLocationToScreen";
+constexpr std::string_view kWorldLocation = "WorldLocation";
+constexpr std::string_view kScreenLocation = "ScreenLocation";
+constexpr std::string_view kLocation = "Location";
+constexpr std::string_view kRotation = "Rotation";
+// EAIFactionType entries, matched without the scope.
+constexpr std::string_view kGetFactionType = "GetFactionType";
+constexpr std::string_view kAISwarmer = "Swarmer";
+constexpr std::string_view kAINewt = "Newt";
+constexpr std::string_view kAILootNewt = "LootNewt";
+constexpr std::string_view kAIRagerBear = "RagerBear";
+constexpr std::string_view kAIFreakCougar = "FreakCougar";
+constexpr std::string_view kAIFreakWolf = "FreakWolf";
+constexpr std::string_view kAIFreakCrow = "FreakCrow";
+constexpr std::string_view kAIFreakDeer = "FreakDeer";
+constexpr std::string_view kAIHorde = "Horde";
+constexpr std::string_view kAIScreamer = "Screamer";
+constexpr std::string_view kAIBreaker = "Breaker";
+constexpr std::string_view kAIReacher = "Reacher";
+constexpr std::string_view kAIBleacher = "Bleacher";
+constexpr std::string_view kAIBurster = "Burster";
+constexpr std::string_view kAISpitter = "Spitter";
+constexpr std::string_view kAIPreBerserk = "PreBerserk";
+constexpr std::string_view kAIBerserk = "Berserk";
+constexpr std::string_view kAICannibal = "Cannibal";
+constexpr std::string_view kAIMarauder = "Marauder";
+constexpr std::string_view kAIMilitia = "Militia";
+constexpr std::string_view kAIRipper = "RIP";
+constexpr std::string_view kAIWolf = "Wolf";
+constexpr std::string_view kAIBear = "Bear";
+constexpr std::string_view kAICrow = "Crow";
+constexpr std::string_view kAICougar = "Cougar";
+constexpr std::string_view kAIDeer = "Deer";
+// Deacon's model. A look is the asset with a character's body, parts and materials.
+constexpr std::string_view kCharacter = "Character";
+constexpr std::string_view kMesh = "Mesh";
+constexpr std::string_view kSkinnedMeshComponent = "SkinnedMeshComponent";
+constexpr std::string_view kSkeletalMeshComponent = "SkeletalMeshComponent";
+constexpr std::string_view kSkeletalMesh = "SkeletalMesh";
+constexpr std::string_view kSkeleton = "Skeleton";
+constexpr std::string_view kRuntimeCompatibleSkeletons = "RuntimeCompatibleSkeletons";
+constexpr std::string_view kPhysicsAsset = "PhysicsAsset";
+constexpr std::string_view kBendSkeletalMeshLookBase = "BendSkeletalMeshLookBase";
+constexpr std::string_view kSetVisibility = "SetVisibility";
+constexpr std::string_view kNewVisibility = "bNewVisibility";
+constexpr std::string_view kSetRelativeScale = "SetRelativeScale3D";
+constexpr std::string_view kNewScale = "NewScale3D";
+constexpr std::string_view kRelativeScale = "RelativeScale3D";
+// The bone every character's height is told by.
+constexpr std::string_view kHips = "hips";
+constexpr std::string_view kPropagateToChildren = "bPropagateToChildren";
+constexpr std::string_view kVisible = "bVisible";
+constexpr std::string_view kMeshComponentUpdateFlag = "MeshComponentUpdateFlag";
+constexpr std::string_view kAlwaysTickPoseAndRefreshBones = "AlwaysTickPoseAndRefreshBones";
+constexpr std::string_view kLook = "Look";
+constexpr std::string_view kSetLook = "SetLook";
+constexpr std::string_view kNewLook = "NewLook";
+constexpr std::string_view kNeedsToWorkWithRagdoll = "bNeedsToWorkWithRagdoll";
+constexpr std::string_view kSetPhysicsAsset = "SetPhysicsAsset";
+constexpr std::string_view kNewPhysicsAsset = "NewPhysicsAsset";
+constexpr std::string_view kForceReInit = "bForceReInit";
 
 }

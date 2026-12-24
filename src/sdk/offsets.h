@@ -98,7 +98,22 @@ inline constexpr Pattern kPawnTakeDamage{
     "48 8B C4 48 89 58 ?? 4C 89 48 ?? 4C 89 40 ?? 55 56 57 41 54 41 55 41 56 41 57 48 8D 68 ?? 48 81 EC 30 01 00 00",
     kFunctionStart, 0};
 
+// 0x1AC83A0, StaticLoadObject. Finds an asset by path and loads its package first when it has to.
+inline constexpr Pattern kStaticLoadObject{
+    "StaticLoadObject",
+    "40 55 53 56 57 41 54 41 56 41 57 48 8D AC 24 E0 FD FF FF 48 81 EC 20 03 00 00 48 8B", kFunctionStart, 0};
+
+// 0x2B74350, UpdateRefToLocalMatrices. Works out where every bone takes the skin of a mesh before it's drawn. Hooked by
+// the Model tab.
+inline constexpr Pattern kSkinMatrices{
+    "SkinMatrices",
+    "48 8B C4 55 53 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 98 48 81 EC 68 01 00 00 0F 29 70 A8 0F 29 78 98 "
+    "44 0F 29 40 88 44 0F 29 88 78 FF FF FF 44 0F 29 90 68 FF FF FF 44 0F 29 98 58 FF FF FF 44 0F 29 A0 48 FF FF FF "
+    "44 0F 29 A8 38 FF FF FF 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 45 D8 4D 63 F1 49 8B F0 48 8B DA 48 8B F9",
+    kFunctionStart, 0};
+
 inline constexpr const Pattern* kAllPatterns[] = {
+    &kStaticLoadObject,   &kSkinMatrices,
     &kGUObjectArray,      &kGNames,       &kProcessEvent,
     &kFuelDebugVar,       &kGetPlainNameString,                   &kPlatformCreateDynamicRHI,
     &kGGameThreadId,      &kFMemoryFree,          &kAIIgnorePlayers,     &kCrowdManager,
@@ -120,6 +135,41 @@ constexpr std::size_t kCrowdPoses = 0xD08;
 constexpr std::size_t kCrowdPosesBegin = 0x318;
 constexpr std::size_t kCrowdPosesEnd = 0x320;
 constexpr std::size_t kCrowdPoseSize = 0x40;
+// The last row of the pose matrix, which GetCrowdMemberLocation returns.
+constexpr std::size_t kCrowdPoseLocation = 0x30;
+
+// BendSkeletalMeshLookBase, as SetLook applies it (0x278E4F0). A TArray of parts, each with its mesh, and the index of
+// the part that's the body, read by 0x223FF60.
+constexpr std::size_t kLookParts = 0x58;
+// Set on a look whose parts need bones the body doesn't. Without it those bones are never worked out (0x27F4670).
+constexpr std::size_t kLookFlags = 0x48;
+constexpr std::uint8_t kLookPartsNeedBones = 0x02;
+constexpr std::size_t kLookPartSize = 0x30;
+constexpr std::size_t kLookPartMesh = 0x8;
+constexpr std::size_t kLookMainPart = 0x68;
+// SkeletalMeshComponent, the TArray of components SetLook makes for the parts that aren't the body (0x278E4F0).
+constexpr std::size_t kLookComponents = 0xEF0;
+// SkinnedMeshComponent, for one that follows another. A TArray with the leader's bone for each of its own, -1 where the
+// leader has none by that name, and a count the renderer compares to know it changed. Built by 0x27FD230.
+constexpr std::size_t kMasterBoneMap = 0x798;
+constexpr std::size_t kMasterBoneMapVersion = 0x7A8;
+// PrimitiveComponent, a float in game seconds after LastRenderTime and LastRenderTimeOnScreen. Once it's a second old
+// the mesh loses the flag (0x27FAAD0) that the foot placement needs, and both feet go to the mesh's origin (0x3A7BE0).
+constexpr std::size_t kLastDrawnTime = 0x440;
+// SkinnedMeshComponent, the pose. Two TArrays of transforms and the index of the finished one (0x27EC660).
+constexpr std::size_t kPoses = 0x710;
+constexpr std::size_t kPoseIndex = 0x734;
+constexpr std::size_t kPoseBoneSize = 0x30;
+constexpr std::size_t kPoseBonePlace = 0x10;
+// SkeletalMeshComponent. The bit is clear when the list of bones to work out has to be made again (0x27F4670).
+constexpr std::size_t kNeededBones = 0xA28;
+constexpr std::uint8_t kNeededBonesReady = 0x10;
+// SkeletalMesh. A TArray of bones, each a name and its parent's index (0x27FD230), and a TArray of matrices from the
+// mesh's rest pose into each bone (0x27EE6F0).
+constexpr std::size_t kMeshBones = 0x200;
+constexpr std::size_t kMeshBoneSize = 0x10;
+constexpr std::size_t kMeshBoneParent = 0x8;
+constexpr std::size_t kMeshInverseRest = 0x2D0;
 
 // Full auto fire. BendWeapon_Tick (0x8B50C7) copies the looping fire sound's round count into the clip. The weapon
 // holds a handle to that sound at kWeaponFireLoopHandle, and the audio component sits kFireLoopHandleField before the

@@ -1,22 +1,30 @@
 #include "pages/pages.h"
 
+#include "game/auto_aim.h"
 #include "game/camera.h"
 #include "game/camera_free.h"
 #include "game/flashlight.h"
 #include "game/hud.h"
+#include "game/markers.h"
 #include "game/player.h"
 #include "game/player_grapple.h"
+#include "game/player_model.h"
 #include "game/player_move.h"
 #include "game/player_rescue.h"
 #include "game/player_vision.h"
 #include "game/threats_stealth.h"
 #include "pages/rows.h"
+#include "sdk/looks.h"
+#include "xt/features/browser.h"
 #include "xt/features/catalog.h"
 #include "xt/input/held.h"
 
 #include <cmath>
 #include <format>
+#include <iterator>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace tdgm::pages
 {
@@ -35,7 +43,7 @@ namespace tdgm::pages
         Slider* noclipSpeed = nullptr;
         Slider* moveSpeed = nullptr;
 
-        void AddDeacon(catalog::Page& page)
+        void AddDeacon(catalog::Page& page, Toggle* model)
         {
             auto& tab = AddTab(page, "Deacon");
 
@@ -101,6 +109,75 @@ namespace tdgm::pages
                     Switch("player.deacon.silent_footsteps", "Silent Footsteps", "Your steps make no noise.",
                         game::player::SetSilentFootsteps, game::player::MissingSilentFootsteps),
                 }).Look("eye-off", "purple");
+
+            Add(tab, "Model", {model}).Look("mask", "teal");
+        }
+
+        // In the order of looks::Kind.
+        const browse::Category Models[] = {
+            {"Deacon", "user", "blue"},
+            {"Cast", "star", "amber"},
+            {"Men", "users", "teal"},
+            {"Women", "users", "purple"},
+            {"Freakers", "skull", "rose"},
+            {"Bodies", "ghost", "nitro"},
+        };
+
+        // The look a key stands for. A browser's 0 means nothing is selected, so keys start at 1.
+        const sdk::looks::Look* ModelOf(uint64_t key)
+        {
+            return key > 0 && key <= std::size(sdk::looks::kLooks) ? &sdk::looks::kLooks[key - 1] : nullptr;
+        }
+
+        void AddModel(catalog::Page& page, Toggle* custom)
+        {
+            auto* shelf = Make<Browser>("player.model.browse", "Model", "Every character in the game.");
+            shelf->categories.assign(std::begin(Models), std::end(Models));
+
+            // Remembers the picked look between runs.
+            auto* back = Act("player.model.picked", "Back to Deacon", "Puts the game's own model back.", [custom] {
+                if (!custom->On())
+                    return Failed("He already is.");
+                custom->Reset();
+                return Done();
+            }, game::player_model::Missing);
+            back->saved = true;
+            shelf->extras.push_back(back);
+            shelf->primary = {"Wear", [custom, back](const browse::Entry& entry, int) -> browse::Outcome {
+                const auto* look = ModelOf(entry.key);
+                if (!look)
+                    return {"It's gone.", true};
+                if (const char* why = game::player_model::Wear(look->path))
+                    return {why, true};
+                custom->Load(true);
+                back->Remember(std::string(look->path));
+                return {};
+            }, 1, "", "Deacon stays in it until you go back."};
+
+            custom->tick = [back] { game::player_model::Keep(back->Remembered()); };
+            custom->restore = [] { game::player_model::Restore(); };
+            custom->wait = [back] {
+                return back->Remembered().empty() ? std::string("Pick one on the Model tab first.") : std::string();
+            };
+            locks::Gameplay(custom, game::player_model::Missing);
+
+            AddBrowser(page, "Model", shelf);
+            locks::Gameplay(shelf, game::player_model::Missing);
+            locks::Gameplay(shelf->run, game::player_model::Missing);
+
+            std::vector<browse::Entry> list;
+            for (std::size_t i = 0; i < std::size(sdk::looks::kLooks); ++i)
+            {
+                const auto& look = sdk::looks::kLooks[i];
+                browse::Entry entry;
+                entry.key = i + 1;
+                entry.name = look.name;
+                entry.group = look.group;
+                entry.tags = look.path;
+                entry.category = static_cast<int>(look.kind);
+                list.push_back(std::move(entry));
+            }
+            shelf->Set(std::move(list));
         }
 
         // Every row here is cosmetic, so it stays usable in Horde Assault.
@@ -169,12 +246,16 @@ namespace tdgm::pages
             game::player_move::SetNoclip(true, noclipSpeed->Value());
         if (moveSpeed && !moveSpeed->IsDefault() && moveSpeed->Blocked().empty())
             game::player_move::SetMoveSpeed(moveSpeed->Value());
+        game::markers::Update();
+        game::auto_aim::Frame();
     }
 
     void AddPlayer()
     {
         auto& page = AddPage("Player", "user");
-        AddDeacon(page);
+        auto* model = Make<Toggle>("player.model.custom", "Custom Model", "Wears your pick from the Model tab.");
+        AddDeacon(page, model);
+        AddModel(page, model);
         AddCamera(page);
     }
 }

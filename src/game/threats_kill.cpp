@@ -120,6 +120,7 @@ bool SetHandle(sdk::call::Params& params, std::int32_t index)
 // The crowd member records, read where the game keeps them. count is how many handles are safe to pass.
 struct Crowd {
     const std::byte* members = nullptr;
+    const std::byte* poses = nullptr;
     std::int32_t count = 0;
 };
 
@@ -147,7 +148,7 @@ std::optional<Crowd> ReadCrowd()
     // The game does not check a handle against either list, so only indices both lists hold are used.
     const std::uintptr_t members = (end - begin) / offsets::kCrowdMemberSize;
     const std::uintptr_t posed = (poseEnd - poseBegin) / offsets::kCrowdPoseSize;
-    return Crowd{reinterpret_cast<const std::byte*>(begin),
+    return Crowd{reinterpret_cast<const std::byte*>(begin), reinterpret_cast<const std::byte*>(poseBegin),
                  static_cast<std::int32_t>(std::min({members, posed, kMaxCrowdHandles}))};
 }
 
@@ -218,8 +219,26 @@ const char* MissingKillNearby()
         return "Needs BendCrowdFunctionLibrary.KillCrowdMember and GetCrowdMemberLocation. Not found in this game "
                "build.";
     }
+    return MissingCrowd();
+}
+
+const char* MissingCrowd()
+{
     return sdk::engine::Resolve(offsets::kCrowdManager).address ? nullptr
                                                                 : "Needs the crowd manager. Not found in this game build.";
+}
+
+std::vector<FVector> CrowdPositions()
+{
+    std::vector<FVector> positions;
+    const auto crowd = ReadCrowd();
+    for (std::int32_t index = 0; crowd && index < crowd->count; ++index) {
+        if (!IsDead(*crowd, index)) {
+            positions.push_back(sdk::ue::Read<FVector>(
+                crowd->poses, static_cast<std::size_t>(index) * offsets::kCrowdPoseSize + offsets::kCrowdPoseLocation));
+        }
+    }
+    return positions;
 }
 
 std::vector<UObject*> NearbyEnemies(float metres)
