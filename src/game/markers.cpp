@@ -45,6 +45,7 @@ using sdk::ue::UObject;
 using Clock = std::chrono::steady_clock;
 
 constexpr const char* kName = "world";
+constexpr const char* kHordesName = "hordes";
 // The object table has hundreds of thousands of entries, so each frame looks through this many.
 constexpr std::int32_t kSearchStep = 4096;
 constexpr auto kSearchRest = std::chrono::seconds(2);
@@ -160,6 +161,14 @@ std::unordered_map<const UObject*, std::pair<Kind, std::string>> items;
 std::int32_t searchAt = 0;
 Clock::time_point searchAgain;
 Clock::time_point drawAgain;
+// The markers on screen but the hordes', and which of them are on something that moves.
+struct Mover {
+    std::size_t marker;
+    Weak actor;
+    float lift;
+};
+std::vector<xt::markers::Marker> drawn;
+std::vector<Mover> movers;
 UObject* aiManager = nullptr;
 bool shown = false;
 bool faulted = false;
@@ -441,7 +450,10 @@ void Hide()
         return;
     }
     shown = false;
+    drawn.clear();
+    movers.clear();
     xt::markers::Set(kName, {});
+    xt::markers::Set(kHordesName, {});
     std::scoped_lock guard(viewLock);
     view.reset();
 }
@@ -530,6 +542,7 @@ void AddPawns(Drawing& drawing, const UObject* player)
         const float most = sdk::reflect::ReadFloat(pawn, names::kMaxHealth).value_or(0.0f);
         drawing.Add(faction->kind, *at, faction->label,
                     most > 0.0f ? std::clamp(health / most, 0.0f, 1.0f) : -1.0f);
+        movers.push_back({drawing.list.size() - 1, {pawn, sdk::ue::InternalIndexOf(pawn), sdk::ue::NameOf(pawn)}, kLooks[static_cast<std::size_t>(faction->kind)].lift});
     }
 }
 
@@ -575,6 +588,23 @@ void AddPickups(Drawing& drawing)
     }
 }
 
+void MovePawns()
+{
+    for (const Mover& mover : movers) {
+        UObject* pawn = mover.actor.Get();
+        const auto at = pawn ? Location(pawn) : std::nullopt;
+        if (at) {
+            auto& position = drawn[mover.marker].position;
+            position[0] = at->x;
+            position[1] = at->y;
+            position[2] = at->z + mover.lift;
+        }
+    }
+    if (!movers.empty()) {
+        xt::markers::Set(kName, drawn);
+    }
+}
+
 void Run()
 {
     const bool pawns = Wanted(Kind::Freakers) || Wanted(Kind::People) || Wanted(Kind::Animals);
@@ -604,26 +634,32 @@ void Run()
     }
     shown = true;
 
-    const auto now = Clock::now();
-    if (now < drawAgain) {
-        return;
-    }
-    drawAgain = now + kDrawStep;
     const auto at = Location(player);
     if (!at) {
         return Hide();
     }
+    // What moves is placed every frame, or its marker stutters behind it.
+    Drawing crowd(*at);
+    if (hordes) {
+        AddHordes(crowd);
+    }
+    xt::markers::Set(kHordesName, std::move(crowd.list));
+
+    const auto now = Clock::now();
+    if (now < drawAgain) {
+        return MovePawns();
+    }
+    drawAgain = now + kDrawStep;
+    movers.clear();
     Drawing drawing(*at);
     if (pawns) {
         AddPawns(drawing, player);
     }
-    if (hordes) {
-        AddHordes(drawing);
-    }
     if (finds) {
         AddPickups(drawing);
     }
-    xt::markers::Set(kName, std::move(drawing.list));
+    drawn = std::move(drawing.list);
+    xt::markers::Set(kName, drawn);
 }
 
 const char* MissingView()
