@@ -1,0 +1,3 @@
+## 2.0.3
+
+- The mod tells you when a new version is out. It asks GitHub once when the game starts and never downloads anything. Turn it off with Check for Updates in Settings, on the About tab.

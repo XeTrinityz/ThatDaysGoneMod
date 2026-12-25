@@ -1,0 +1,8 @@
+## 2.2.0
+
+- Hotkeys. With keyboard and mouse, point at a switch, slider, choice or button, press B and then the key you want, like F3 or Shift + F3. It works with the menu open or closed. Backspace takes it off again.
+- Markers on freakers, hordes, people and animals move smoothly with them. They used to stutter.
+- Some rows have new names, so all my mods use the same ones. Infinite Clip is No Reload, Rapid Fire is Fire Rate and Invisible to Enemies is Ignored by Enemies. Your settings carry over.
+- Some settings moved into the options of the row they belong to, like Free Camera Speed under the free camera. Press Space on the row, or X on a controller.
+- Fixed names in the item details that lost their last letter.
+- New pistol, rifle and magazine icons.

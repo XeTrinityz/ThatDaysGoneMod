@@ -1,0 +1,8 @@
+## 2.0.1
+
+- The menu has a new look. Lists show everything about an entry on one pane, and a list's column names sort it.
+- Sorting a list sorts all of it, not each section on its own.
+- The menu draws right with HDR on. Settings has HDR and HDR Brightness when the game's picture is HDR.
+- Clicks in the menu no longer reach the game.
+- The messages on screen are new, with one card per row.
+- Delete puts a row back to normal and Space opens a row's options.
